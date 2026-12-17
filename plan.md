@@ -19,11 +19,21 @@ The open-tv code stays untouched and unused.
        selected programme. Check: screenshots with real data.
 8. [x] Everything works with the 7 buttons of the Apple Remote. Up/down: volume, in the overview: move.
        Check: `tv/test/run.ps1`.
+9. [x] Fast zapping: pick the best quality of every channel in advance, so mpv opens one stream instead of all
+       quality levels (measured: 2.5 s -> 0.55 s on average). While loading the old picture fades to dark, the new one
+       fades in. Check: zap time over all channels, `tv/test/run.ps1`.
+10. [x] Progress bar with start, end and minutes left, in the banner and the overview. Check: screenshots.
+11. [x] Overview as a timeline like on Sky: live picture in the corner, programme details on top, 2 hours per page.
+        Right/left: later/earlier programme. Check: `tv/test/run.ps1`, screenshots.
+12. [x] Settings screen (last line of the overview): size, text size, distance to the edge, banner time, reset.
+        Check: `tv/test/run.ps1`, screenshots with the smallest and largest sizes.
+13. [x] Louder at 100: the third press raises the Windows volume, shown as "over maximum".
+        Quieter takes that back first. Check: `tv/test/run.ps1` with a fake Windows volume.
 
 ## Keys (all in `tv/input.conf`)
 | Remote | Key | Action |
 |---|---|---|
-| right / left | `RIGHT`/`PGUP`, `LEFT`/`PGDWN` | next / previous channel; in the overview: down / up |
+| right / left | `RIGHT`/`PGUP`, `LEFT`/`PGDWN` | next / previous channel; in the overview: later / earlier |
 | up / down (+ / -) | `UP`, `DOWN` | volume; in the overview: up / down |
 | center | `ENTER` | open overview / watch the selected channel |
 | Menu | `BS` | open / close overview, never exits |
@@ -35,3 +45,4 @@ The open-tv code stays untouched and unused.
 - Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo).
 - Media PC assumed to run Windows.
 - Not testable yet: Flirc and the Apple Remote itself.
+- Later: what Play/Pause (`F9`) should do, maybe "repair the sound". Needs to know how the sound breaks on that PC.

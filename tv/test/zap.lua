@@ -17,8 +17,19 @@ local steps = coroutine.wrap(function(resume)
     local function press(...)
         for _, key in ipairs({...}) do mp.commandv("keypress", key); wait(0.1) end
     end
+    local function check(what, ok)
+        if not ok then failures = failures + 1 end
+        print((ok and "ok    " or "FAIL  ") .. what)
+    end
+    local function read(name)
+        local f = io.open(mp.get_opt("dir") .. "/" .. name)
+        local content = f and f:read("*a") or ""
+        if f then f:close() end
+        return content
+    end
 
-    wait(1);                     expect("resumes the saved channel", {channel = 2, list = false})
+    while not mp.get_property_native("user-data/tv") do wait(0.2) end
+    wait(1);                     expect("resumes the saved channel", {channel = 2, screen = "tv"})
     press("RIGHT");              expect("right = next", {channel = 3, banner = true})
     press("LEFT");               expect("left = previous", {channel = 2})
     press("PGUP");               expect("page up = next", {channel = 3})
@@ -29,19 +40,50 @@ local steps = coroutine.wrap(function(resume)
     press("LEFT", "LEFT");       expect("wraps from first to last", {channel = 4})
     press("RIGHT");              expect("wraps from last to first", {channel = 1})
     expect("ARD programme", {now = "ARD jetzt", next = "ARD danach"})
-    press("BS");                 expect("Menu opens the overview on the current channel", {list = true, selected = 1})
-    press("BS");                 expect("Menu closes the overview", {channel = 1, list = false})
-    press("ENTER");              expect("center opens it too", {list = true, selected = 1})
-    press("RIGHT", "RIGHT");     expect("moving in the overview does not zap", {channel = 1, selected = 3})
-    press("DOWN");               expect("down = down", {channel = 1, selected = 4, volume = 100})
-    press("UP", "UP");           expect("up = up", {channel = 1, selected = 2, volume = 100})
-    press("BS");                 expect("closing without choosing keeps the channel", {channel = 1, list = false})
-    press("UP");                 expect("volume stops at 100", {channel = 1, volume = 100})
-    press("DOWN", "DOWN");       expect("down = quieter", {channel = 1, volume = 90})
-    press("UP");                 expect("up = louder", {channel = 1, volume = 95})
-    press("ENTER", "RIGHT", "ENTER"); expect("center selects", {channel = 2, list = false})
-    press("ENTER", "ENTER");     expect("selecting the current channel keeps it", {channel = 2, list = false})
-    press("q", "SPACE", "f", "m"); expect("other keys do nothing", {channel = 2, list = false})
+
+    press("BS");                 expect("Menu opens the overview on the current channel", {screen = "list", selected = 1})
+    press("BS");                 expect("Menu closes the overview", {channel = 1, screen = "tv"})
+    press("ENTER");              expect("center opens it too", {screen = "list", selected = 1, chosen = "ARD jetzt"})
+    check("the picture moves into the corner", mp.get_property_number("video-margin-ratio-right") > 0.5)
+    press("RIGHT");              expect("right = later programme", {channel = 1, selected = 1, chosen = "ARD danach"})
+    press("RIGHT", "RIGHT", "RIGHT"); expect("stops at the last programme", {chosen = "ARD spaeter"})
+    press("LEFT");               expect("left = earlier programme", {chosen = "ARD danach"})
+    press("LEFT", "LEFT");       expect("never earlier than now", {chosen = "ARD jetzt"})
+    press("RIGHT", "DOWN");      expect("down = next channel, same time", {selected = 2, chosen = "ZDF danach"})
+    press("DOWN", "DOWN");       expect("moving does not zap", {channel = 1, selected = 4, volume = 100, chosen = ""})
+    press("UP", "UP");           expect("up = previous channel", {channel = 1, selected = 2, volume = 100})
+    press("BS");                 expect("closing without choosing keeps the channel", {channel = 1, screen = "tv"})
+    check("the picture fills the screen again", mp.get_property_number("video-margin-ratio-right") == 0)
+    press("ENTER", "DOWN", "ENTER"); expect("center selects", {channel = 2, screen = "tv"})
+    press("ENTER", "ENTER");     expect("selecting the current channel keeps it", {channel = 2, screen = "tv"})
+    press("q", "SPACE", "f", "m"); expect("other keys do nothing", {channel = 2, screen = "tv"})
+
+    press("DOWN", "DOWN");       expect("down = quieter", {channel = 2, volume = 90})
+    press("UP", "UP");           expect("up = louder", {channel = 2, volume = 100})
+    press("UP", "UP");           expect("two more presses only warn", {volume = 100, windows = 40, over = false})
+    press("UP");                 expect("the third raises the Windows volume", {volume = 100, windows = 45, over = true})
+    wait(2.5); press("UP");      expect("later it goes on directly", {volume = 100, windows = 50, over = true})
+    press("DOWN");               expect("quieter takes that back first", {volume = 100, windows = 45, over = true})
+    press("DOWN");               expect("until it is as before", {volume = 100, windows = 40, over = false})
+    press("DOWN");               expect("then the own volume", {volume = 95, windows = 40, over = false})
+    press("UP"); mp.commandv("keydown", "UP"); wait(1.5); mp.commandv("keyup", "UP")
+    expect("holding the button does not go over the maximum", {volume = 100, windows = 40, over = false})
+    wait(2.5)
+
+    press("ENTER", "UP", "UP"); expect("the settings are the last line", {screen = "list", selected = 5})
+    press("ENTER");              expect("center opens them", {screen = "settings", size = 100})
+    press("RIGHT");              expect("right = more", {channel = 2, size = 110})
+    press("RIGHT", "RIGHT", "RIGHT"); expect("stops at the largest size", {size = 130})
+    press("LEFT");               expect("left = less", {size = 120})
+    check("settings are saved", read("settings.json"):find('"size":120', 1, true))
+    press("UP", "ENTER");        expect("reset", {screen = "settings", size = 100})
+    press("BS");                 expect("Menu closes the settings", {channel = 2, screen = "tv"})
+
+    check("the best quality and the main sound are prepared", read("zapping-tv-4.m3u8") == table.concat({
+        "#EXTM3U",
+        '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="b",DEFAULT=YES,URI="' .. mp.get_opt("url"):gsub("///", "//") .. '/main.m3u8"',
+        '#EXT-X-STREAM-INF:BANDWIDTH=900,AVERAGE-BANDWIDTH=1,AUDIO="b"',
+        "https://example.invalid/high.m3u8", ""}, "\n"))
     wait(7);                     expect("banner disappears", {banner = false, failed = false})
     press("LEFT", "LEFT");       wait(1)
     expect("broken channel says so", {channel = 4, failed = true, banner = true})
@@ -49,19 +91,16 @@ local steps = coroutine.wrap(function(resume)
     local retries = 0
     mp.register_event("start-file", function() retries = retries + 1 end)
     wait(9)
-    print(("%s  broken channel is retried: %d times"):format(retries >= 2 and "ok  " or "FAIL", retries))
-    if retries < 2 then failures = failures + 1 end
+    check("broken channel is retried: " .. retries, retries >= 2)
     press("RIGHT"); wait(1);     expect("zapping away from a broken channel works", {channel = 1, failed = false})
 
     -- Pausing freezes the picture like a dead connection does.
     retries = 0
     mp.set_property_bool("pause", true)
     wait(15)
-    print(("%s  no reconnect during a short hiccup"):format(retries == 0 and "ok  " or "FAIL"))
-    if retries ~= 0 then failures = failures + 1 end
+    check("no reconnect during a short hiccup", retries == 0)
     wait(8)
-    print(("%s  frozen picture reconnects"):format(retries == 1 and "ok  " or "FAIL"))
-    if retries ~= 1 then failures = failures + 1 end
+    check("frozen picture reconnects", retries == 1)
     mp.set_property_bool("pause", false)
     wait(1);                     expect("picture is back", {channel = 1, failed = false})
 
@@ -69,3 +108,4 @@ local steps = coroutine.wrap(function(resume)
     mp.commandv("quit", failures == 0 and 0 or 1)
 end)
 steps(function() steps() end)
+mp.add_timeout(150, function() print("FAIL  test is stuck"); mp.commandv("quit", 1) end)

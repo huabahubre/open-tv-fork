@@ -1,4 +1,5 @@
-# Headless test of the remote's behaviour: no window, no sound, no network. Takes about a minute.
+# Test of the remote's behaviour: the window is outside the screen and never active, no sound, no network.
+# Takes about a minute.
 param([string]$Mpv = 'C:\Program Files\MPV Player\mpv.com')
 
 $dir = Join-Path $env:TEMP 'zapping-tv-test'
@@ -20,10 +21,27 @@ $zdf = @(Get-Programme "dd'.'MM'.'yyyy HH:mm" { @{ airtime = $args[0]; airtimeEn
 [IO.File]::WriteAllText("$dir\zdf.json",
     (@{ epgCluster = @(@{ name = 'ZDF'; teaser = $zdf }) } | ConvertTo-Json -Depth 9))
 $url = 'file:///' + $dir.Replace('\', '/')
+# The broken channel: a list of qualities that lead nowhere.
+[IO.File]::WriteAllText("$dir\master.m3u8", @'
+#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",DEFAULT=YES,URI="wrong.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="b",URI="second.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="b",DEFAULT=YES,URI="main.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=100,AUDIO="a"
+low.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=900,AVERAGE-BANDWIDTH=1,AUDIO="b",SUBTITLES="s"
+https://example.invalid/high.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=500,AUDIO="a"
+middle.m3u8
+'@)
+[IO.File]::WriteAllText("$dir\channels.m3u", [IO.File]::ReadAllText("$PSScriptRoot\channels.m3u").Replace('MASTER', "$url/master.m3u8"))
+$options = "channels=$dir\channels.m3u", "state=$dir\state.txt", "settings=$dir\settings.json", "temp=$dir",
+    "mixer=$PSScriptRoot\fake-volume.lua", "ard=$url/ard.json", "zdf=$url/zdf.json" | ForEach-Object { "tv-$_" }
 
-& $Mpv "--config-dir=$PSScriptRoot\.." --title=ZappingTvTest --vo=null --ao=null --force-window=no `
+& $Mpv "--config-dir=$PSScriptRoot\.." --title=ZappingTvTest --ao=null --fullscreen=no --ontop=no --border=no `
+    --geometry=1280x720+9000+9000 --focus-on=never --show-in-taskbar=no `
     "--script=$PSScriptRoot\zap.lua" `
-    "--script-opts=tv-channels=$PSScriptRoot\channels.m3u,tv-state=$dir\state.txt,tv-ard=$url/ard.json,tv-zdf=$url/zdf.json" `
+    "--script-opts=$($options -join ','),dir=$dir,url=$url" `
     --msg-level=all=error,zap=info,tv=info
 $code = $LASTEXITCODE
 Remove-Item -Recurse $dir

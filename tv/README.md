@@ -15,21 +15,26 @@ To undo: delete `Fernsehen` from the desktop and from `shell:startup`.
 ## Buttons
 Flirc turns the Apple Remote into a keyboard, so these keys on a normal keyboard do exactly the same.
 
-| Remote button | Key | While watching | In the overview |
-|---|---|---|---|
-| right | Right arrow | next channel | down |
-| left | Left arrow | previous channel | up |
-| up (+) | Up arrow | louder | up |
-| down (-) | Down arrow | quieter | down |
-| center | Enter | open the overview | watch this channel |
-| Menu | Backspace | open the overview | close it |
-| Play/Pause | F9 | back to the last channel | back to the last channel |
-| long press (optional) | Ctrl+Alt+T | start or restart the TV | |
+| Remote button | Key | While watching | In the overview | In the settings |
+|---|---|---|---|---|
+| right | Right arrow | next channel | later programme | more |
+| left | Left arrow | previous channel | earlier programme | less |
+| up (+) | Up arrow | louder | up | up |
+| down (-) | Down arrow | quieter | down | down |
+| center | Enter | open the overview | watch this channel | done |
+| Menu | Backspace | open the overview | close it | done |
+| Play/Pause | F9 | back to the last channel | back to the last channel | back to the last channel |
+| long press (optional) | Ctrl+Alt+T | start or restart the TV | | |
 
 In Flirc choose the "Full Keyboard" controller and click the key for each button.
-The volume is the TV program's own. Set Windows and the television to a comfortable maximum once.
+The volume is the TV program's own. Pressing louder three times at its maximum raises the Windows volume too, shown
+as "Über Maximum". Quieter takes that back first. Keeping the button pressed never goes beyond the maximum.
 Never map Esc: it exits the TV and is meant for the real keyboard.
 Save the Flirc configuration as `flirc/apple-remote.fcfg`.
+
+## Settings on the TV
+The last line of the overview (press up on channel 1) opens them: size, text size, distance to the edge, how long the
+info stays after zapping, and a reset. The bottom of the screen shows the effect right away. Saved in `settings.json`.
 
 ## Change the channels
 Open `channels.m3u` in Notepad. Every channel is two lines: `#EXTINF` with its name, then its address.
@@ -48,7 +53,8 @@ Then run `check-channels.ps1`, run `setup.ps1` if there are new logos, and resta
 | What a button does | `input.conf` |
 | Zap with up / down instead | `input.conf`: swap `next`/`prev` with `louder`/`quieter` |
 | The name | `setup.ps1 -Name "..."` |
-| Colours, sizes, timings | top of `scripts/tv.lua` |
+| Size, text size | on the TV, see above |
+| Colours, timings | top of `scripts/tv.lua` |
 
 ## Programme
 Title, times and description come from the public programme pages of ARD and ZDF, fetched every 30 minutes.
@@ -59,5 +65,9 @@ If a channel has no signal, the TV says so and keeps trying. If that lasts for d
 probably moved the stream: look up the new address in
 [iptv-org](https://github.com/iptv-org/iptv/blob/master/streams/de.m3u) and use only the broadcaster's own servers.
 
+## Fast zapping
+The TV picks the best quality of every channel in advance and opens only that one, which takes about 0.6 seconds
+instead of 2.5. These small files are in `%TEMP%`. If one is outdated, the TV uses the normal address by itself.
+
 ## Test
-`test/run.ps1` presses every button without a window or network. `check-channels.ps1` tries every real channel.
+`test/run.ps1` presses every button in a window outside the screen, without sound or network. `check-channels.ps1` tries every real channel.

@@ -6,4 +6,4 @@ av://lavfi:testsrc2=size=320x180
 #EXTINF:-1 tvg-id="c",Drei
 av://lavfi:smptebars=size=320x180
 #EXTINF:-1 tvg-id="broken",Kaputt
-does-not-exist.ts
+MASTER
