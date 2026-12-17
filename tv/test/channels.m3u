@@ -1,7 +1,7 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="a",Eins
+#EXTINF:-1 tvg-id="daserste",Eins
 av://lavfi:testsrc=size=320x180
-#EXTINF:-1 tvg-id="b",Zwei
+#EXTINF:-1 tvg-id="zdf",Zwei
 av://lavfi:testsrc2=size=320x180
 #EXTINF:-1 tvg-id="c",Drei
 av://lavfi:smptebars=size=320x180
