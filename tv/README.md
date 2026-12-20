@@ -1,4 +1,4 @@
-# Zappknopf
+# Zap
 
 A fullscreen TV for someone who does not want to use a computer: one button starts it, two buttons
 change the channel, two change the volume, and an overview shows what is on now and next. Besides TV it has radio, podcasts and a slideshow of her photos. It is [mpv](https://mpv.io) with a small script, nothing to build.
@@ -8,11 +8,11 @@ Open [Install.cmd](https://github.com/huabahubre/open-tv-fork/blob/main/tv/Insta
 (the arrow at the top right), and double-click the downloaded file.
 Windows may warn about a file from the internet: "More info", then "Run anyway".
 
-It installs mpv 0.42.0 if it is missing, puts this `tv` folder into `%LOCALAPPDATA%\Zappknopf`, asks for the name
+It installs mpv 0.42.0 if it is missing, puts this `tv` folder into `%LOCALAPPDATA%\Zap`, asks for the name
 for the greeting and runs `setup.ps1`: logos, the photo folder, start with Windows, and `Ctrl+Alt+T` on a desktop
 shortcut. Pressing that while the TV runs restarts the TV, so it also fixes a stuck one.
 Run it again to update. The channel list, name and settings on that PC stay.
-To undo: delete `Zappknopf` from the desktop and from `shell:startup`, and the folder.
+To undo: delete `Zap` from the desktop and from `shell:startup`, and the folder.
 
 [Anleitung.pdf](Anleitung.pdf) is one page to print and put next to the remote.
 
@@ -59,7 +59,7 @@ offer a free stream, so they are missing.
 
 | `group-title` | Address | What it does |
 |---|---|---|
-| `Fotos` | `fotos:` | Shows all pictures in `Pictures\Zappknopf` and its subfolders, mixed, 10 seconds each, forever. Put pictures or whole folders there. |
+| `Fotos` | `fotos:` | Shows all pictures in `Pictures\Zap` and its subfolders, mixed, 10 seconds each, forever. Put pictures or whole folders there. |
 | `Radio` | the stream | Plays it and shows the station and the current title. |
 | `Podcast` | the RSS feed | Plays the newest episode, then older ones. It continues where she stopped, until a newer episode is out. |
 

@@ -279,9 +279,13 @@ end
 -- The logo of the program: a round button with the first letter of its name.
 local function draw_logo(ass, x, y, r)
     box(ass, x - r, y - r, 2 * r, 2 * r, ACCENT, "00", r)
-    box(ass, x - r * 0.84, y - r * 0.84, r * 1.68, r * 1.68, BACK, "00", r * 0.84)
-    box(ass, x - r * 0.76, y - r * 0.76, r * 1.52, r * 1.52, ACCENT, "00", r * 0.76)
-    text(ass, x, y, 5, r * 1.05 / view.text, BACK, TITLE:sub(1, 1))
+    -- A small remote: body, the ring on top, two buttons below it
+    local function dot(dx, dy, d, color) box(ass, x + r * (dx - d), y + r * (dy - d), r * 2 * d, r * 2 * d, color, "00", r * d) end
+    box(ass, x - r * 0.24, y - r * 0.72, r * 0.48, r * 1.44, BACK, "00", r * 0.24)
+    dot(0, -0.36, 0.22, INK)
+    dot(0, -0.36, 0.12, BACK)
+    dot(-0.1, 0.04, 0.07, INK)
+    dot(0.1, 0.04, 0.07, INK)
 end
 
 -- White card with the logo on it. Without a logo: the channel's name, or the round button where the name is next to it.

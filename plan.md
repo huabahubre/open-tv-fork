@@ -31,7 +31,7 @@ The open-tv code stays untouched and unused.
         Quieter takes that back first. Check: `tv/test/run.ps1` with a fake Windows volume.
 14. [x] Colours: a modern dark look, and a "Farben" line in the settings with several palettes.
         Check: `tv/test/run.ps1`, pictures of every palette next to the old look.
-15. [x] Name and logo: "Zappknopf" (one place: `title=` in `tv/mpv.conf`), a round button with a Z,
+15. [x] Name and logo: "Zap" (one place: `title=` in `tv/mpv.conf`), a round button with a small remote,
         start screen with logo, greeting and loading dots. Check: picture of the start screen.
 16. [x] Photo channel: all pictures of one folder (with subfolders) as an endless random slideshow.
         Check: `tv/test/run.ps1` with test pictures, and with an empty folder.

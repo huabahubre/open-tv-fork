@@ -1,17 +1,17 @@
 @echo off
-rem Installs Zappknopf on this PC: double-click this file. Run it again to update.
+rem Installs Zap on this PC: double-click this file. Run it again to update.
 rem It installs mpv if it is missing, downloads the tv folder from GitHub, asks for the name and runs setup.ps1.
-set "ZAPPKNOPF_SELF=%~f0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((Get-Content -Raw -Encoding UTF8 $env:ZAPPKNOPF_SELF) -split ('#P'+'S#'), 2)[1]"
-if not defined ZAPPKNOPF_TEST pause
+set "ZAP_SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((Get-Content -Raw -Encoding UTF8 $env:ZAP_SELF) -split ('#P'+'S#'), 2)[1]"
+if not defined ZAP_TEST pause
 exit /b %errorlevel%
 #PS#
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads very slow
 # For test\install.ps1: another zip, and a folder that takes the place of the real ones.
-$test = $env:ZAPPKNOPF_TEST
-$zip = if ($env:ZAPPKNOPF_ZIP) { $env:ZAPPKNOPF_ZIP } else { 'https://github.com/huabahubre/open-tv-fork/archive/refs/heads/main.zip' }
-$target = if ($test) { "$test\app" } else { "$env:LOCALAPPDATA\Zappknopf" }
+$test = $env:ZAP_TEST
+$zip = if ($env:ZAP_ZIP) { $env:ZAP_ZIP } else { 'https://github.com/huabahubre/open-tv-fork/archive/refs/heads/main.zip' }
+$target = if ($test) { "$test\app" } else { "$env:LOCALAPPDATA\Zap" }
 $mpv = 'C:\Program Files\MPV Player\mpv.exe'
 
 if (-not (Test-Path $mpv)) {
@@ -20,8 +20,8 @@ if (-not (Test-Path $mpv)) {
     if (-not (Test-Path $mpv)) { throw 'mpv konnte nicht installiert werden. Bitte von https://mpv.io installieren und noch einmal starten.' }
 }
 
-'Lade Zappknopf ...'
-$temp = Join-Path $env:TEMP 'zappknopf-install'
+'Lade Zap ...'
+$temp = Join-Path $env:TEMP 'zap-install'
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $temp, $target | Out-Null
 if (Test-Path $zip) { Copy-Item $zip "$temp\tv.zip" } else { Invoke-WebRequest $zip -OutFile "$temp\tv.zip" -UseBasicParsing }
@@ -40,4 +40,4 @@ elseif (-not (Test-Path "$target\script-opts\tv.conf")) {
 }
 & "$target\setup.ps1" @options
 ''
-"Fertig. Zappknopf startet ab jetzt mit Windows, und mit Strg+Alt+T oder dem Symbol auf dem Desktop."
+"Fertig. Zap startet ab jetzt mit Windows, und mit Strg+Alt+T oder dem Symbol auf dem Desktop."
