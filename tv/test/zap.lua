@@ -37,7 +37,7 @@ local steps = coroutine.wrap(function(resume)
     expect("ZDF programme", {now = "Reihe: ZDF jetzt", next = "ZDF danach"})
     press("F9");                 expect("last channel", {channel = 3, now = "", next = ""})
     press("F9");                 expect("last channel again = back", {channel = 2})
-    press("LEFT", "LEFT");       expect("wraps from first to last", {channel = 4})
+    press("LEFT", "LEFT");       expect("wraps from first to last", {channel = 7})
     press("RIGHT");              expect("wraps from last to first", {channel = 1})
     expect("ARD programme", {now = "ARD jetzt", next = "ARD danach"})
 
@@ -70,23 +70,26 @@ local steps = coroutine.wrap(function(resume)
     expect("holding the button does not go over the maximum", {volume = 100, windows = 40, over = false})
     wait(2.5)
 
-    press("ENTER", "UP", "UP"); expect("the settings are the last line", {screen = "list", selected = 5})
-    press("ENTER");              expect("center opens them", {screen = "settings", size = 100})
+    press("ENTER", "UP", "UP"); expect("the settings are the last line", {screen = "list", selected = 8})
+    press("ENTER");              expect("center opens them", {screen = "settings", size = 100, palette = "Nacht"})
+    press("RIGHT");              expect("right = next colours", {palette = "Koralle"})
+    check("colours are saved", read("settings.json"):find('"palette":2', 1, true))
+    press("DOWN")
     press("RIGHT");              expect("right = more", {channel = 2, size = 110})
     press("RIGHT", "RIGHT", "RIGHT"); expect("stops at the largest size", {size = 130})
     press("LEFT");               expect("left = less", {size = 120})
     check("settings are saved", read("settings.json"):find('"size":120', 1, true))
-    press("UP", "ENTER");        expect("reset", {screen = "settings", size = 100})
+    press("UP", "UP", "ENTER");  expect("reset", {screen = "settings", size = 100, palette = "Nacht"})
     press("BS");                 expect("Menu closes the settings", {channel = 2, screen = "tv"})
 
-    check("the best quality and the main sound are prepared", read("zapping-tv-4.m3u8") == table.concat({
+    check("the best quality and the main sound are prepared", read("zapping-tv-7.m3u8") == table.concat({
         "#EXTM3U",
         '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="b",DEFAULT=YES,URI="' .. mp.get_opt("url"):gsub("///", "//") .. '/main.m3u8"',
         '#EXT-X-STREAM-INF:BANDWIDTH=900,AVERAGE-BANDWIDTH=1,AUDIO="b"',
         "https://example.invalid/high.m3u8", ""}, "\n"))
     wait(7);                     expect("banner disappears", {banner = false, failed = false})
     press("LEFT", "LEFT");       wait(1)
-    expect("broken channel says so", {channel = 4, failed = true, banner = true})
+    expect("broken channel says so", {channel = 7, failed = true, banner = true})
 
     local retries = 0
     mp.register_event("start-file", function() retries = retries + 1 end)
@@ -104,8 +107,32 @@ local steps = coroutine.wrap(function(resume)
     mp.set_property_bool("pause", false)
     wait(1);                     expect("picture is back", {channel = 1, failed = false})
 
+    press("ENTER", "DOWN", "DOWN", "DOWN", "ENTER"); wait(1)
+    expect("photo channel", {channel = 4, failed = false})
+    check("pictures of the folder and its subfolder, nothing else", mp.get_property_number("playlist-count") == 3)
+    local photo = mp.get_property("path")
+    wait(2);                     check("the next photo comes by itself", mp.get_property("path") ~= photo)
+    photo, retries = mp.get_property("path"), 0
+    press("F9");                 check("Play/Pause holds the photo", mp.get_property_bool("pause"))
+    wait(22);                    check("a held photo is not a dead connection", retries == 0 and mp.get_property("path") == photo)
+    press("F9");                 check("Play/Pause goes on", not mp.get_property_bool("pause"))
+
+    press("RIGHT"); wait(1.5);   expect("radio has sound and no picture", {channel = 5, sound = true, failed = false})
+    press("F9"); wait(1);        expect("Play/Pause on the radio is the last channel", {channel = 4})
+    press("RIGHT", "RIGHT"); wait(3)
+    expect("podcast", {channel = 6, sound = true, failed = false})
+    check("the episodes of the feed", mp.get_property_number("playlist-count") == 2)
+    check("the newest first: " .. mp.get_property("media-title"), mp.get_property("media-title") == "Folge 2 & mehr")
+    mp.commandv("seek", 25, "absolute"); wait(1)
+    press("RIGHT", "LEFT"); wait(3)
+    local pos = mp.get_property_number("time-pos") or 0
+    check("a podcast continues where she stopped: " .. pos, pos >= 25 and pos < 32)
+    mp.commandv("playlist-next"); wait(1.5)
+    press("RIGHT", "LEFT"); wait(3)
+    check("also in an older episode", mp.get_property("media-title") == "Folge 1")
+
     print(failures .. " failed")
     mp.commandv("quit", failures == 0 and 0 or 1)
 end)
 steps(function() steps() end)
-mp.add_timeout(150, function() print("FAIL  test is stuck"); mp.commandv("quit", 1) end)
+mp.add_timeout(240, function() print("FAIL  test is stuck"); mp.commandv("quit", 1) end)

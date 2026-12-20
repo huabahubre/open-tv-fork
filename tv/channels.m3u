@@ -1,7 +1,8 @@
 #EXTM3U
 # The order here is the channel number on the TV: first entry = channel 1.
 # Move an entry (both lines) to renumber it, delete it to hide it.
-# Only official streams of the public broadcasters. Run check-channels.ps1 after changes.
+# Only streams the broadcasters publish themselves. group-title: none = TV, or Fotos, Radio, Podcast (see README).
+# Run check-channels.ps1 after changes.
 #EXTINF:-1 tvg-id="daserste" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/ARD_Dachmarke_2014.svg/960px-ARD_Dachmarke_2014.svg.png",Das Erste
 https://daserste-live.ard-mcdn.de/daserste/live/hls/de/master.m3u8
 #EXTINF:-1 tvg-id="zdf" tvg-logo="https://i.imgur.com/rtLb6m9.png",ZDF
@@ -10,35 +11,283 @@ https://zdf-hls-15.akamaized.net/hls/live/2016498/de/high/master.m3u8
 https://zdf-hls-18.akamaized.net/hls/live/2016501/dach/high/master.m3u8
 #EXTINF:-1 tvg-id="arte" tvg-logo="https://i.imgur.com/ecXMjNl.png",arte
 https://artesimulcast.akamaized.net/hls/live/2030993/artelive_de/index.m3u8
-#EXTINF:-1 tvg-id="zdfneo" tvg-logo="https://i.imgur.com/1JIIGgL.png",ZDFneo
-https://zdf-hls-16.akamaized.net/hls/live/2016499/de/high/master.m3u8
-#EXTINF:-1 tvg-id="zdfinfo" tvg-logo="https://i.imgur.com/vtq1IWp.png",ZDFinfo
-https://zdf-hls-17.akamaized.net/hls/live/2016500/de/high/master.m3u8
-#EXTINF:-1 tvg-id="one" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/One_2022.svg/960px-One_2022.svg.png",ONE
-https://mcdn-one.ard.de/ardone/hls/master.m3u8
+#EXTINF:-1 tvg-id="kika" tvg-logo="https://i.imgur.com/vZdNp5S.png",KiKA
+https://kikageohls.akamaized.net/hls/live/2022693/livetvkika_de/master.m3u8
 #EXTINF:-1 tvg-id="phoenix" tvg-logo="https://i.imgur.com/T1532t9.png",phoenix
 https://zdf-hls-19.akamaized.net/hls/live/2016502/de/high/master.m3u8
 #EXTINF:-1 tvg-id="tagesschau24" tvg-logo="https://i.imgur.com/LH0Gctv.png",tagesschau24
 https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8
-#EXTINF:-1 tvg-id="kika" tvg-logo="https://i.imgur.com/vZdNp5S.png",KiKA
-https://kikageohls.akamaized.net/hls/live/2022693/livetvkika_de/master.m3u8
+#EXTINF:-1 tvg-id="one" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/One_2022.svg/960px-One_2022.svg.png",ONE
+https://mcdn-one.ard.de/ardone/hls/master.m3u8
+#EXTINF:-1 tvg-id="zdfneo" tvg-logo="https://i.imgur.com/1JIIGgL.png",ZDFneo
+https://zdf-hls-16.akamaized.net/hls/live/2016499/de/high/master.m3u8
+#EXTINF:-1 tvg-id="zdfinfo" tvg-logo="https://i.imgur.com/vtq1IWp.png",ZDFinfo
+https://zdf-hls-17.akamaized.net/hls/live/2016500/de/high/master.m3u8
 #EXTINF:-1 tvg-id="ardalpha" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/ARD_alpha.svg/960px-ARD_alpha.svg.png",ARD-alpha
 https://mcdn.br.de/br/fs/ard_alpha/hls/de/master.m3u8
 #EXTINF:-1 tvg-id="br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Logo_Bayerischer_Rundfunk_2024.svg/960px-Logo_Bayerischer_Rundfunk_2024.svg.png",BR Fernsehen
 https://mcdn.br.de/br/fs/bfs_sued/hls/de/master.m3u8
+#EXTINF:-1 tvg-id="br-nord" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Logo_Bayerischer_Rundfunk_2024.svg/960px-Logo_Bayerischer_Rundfunk_2024.svg.png",BR Fernsehen Nord
+https://mcdn.br.de/br/fs/bfs_nord/hls/de/master.m3u8
 #EXTINF:-1 tvg-id="swr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/SWR_Logo_2023.svg/960px-SWR_Logo_2023.svg.png",SWR Fernsehen
 https://swrbwd-hls.akamaized.net/hls/live/2018672/swrbwd/master.m3u8
+#EXTINF:-1 tvg-id="swr-rp" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/SWR_Logo_2023.svg/960px-SWR_Logo_2023.svg.png",SWR Rheinland-Pfalz
+https://swrrpd-hls.akamaized.net/hls/live/2018676/swrrpd/master.m3u8
 #EXTINF:-1 tvg-id="wdr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/WDR_Fernsehen_Logo_2018.svg/960px-WDR_Fernsehen_Logo_2018.svg.png",WDR Fernsehen
 https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8
 #EXTINF:-1 tvg-id="ndr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/960px-Logo_NDR_Fernsehen_2017.svg.png",NDR Fernsehen
 https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_nds/master.m3u8
+#EXTINF:-1 tvg-id="ndr-hh" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/960px-Logo_NDR_Fernsehen_2017.svg.png",NDR Hamburg
+https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_hh/master.m3u8
+#EXTINF:-1 tvg-id="ndr-sh" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/960px-Logo_NDR_Fernsehen_2017.svg.png",NDR Schleswig-Holstein
+https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_sh/master.m3u8
+#EXTINF:-1 tvg-id="ndr-mv" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Logo_NDR_Fernsehen_2017.svg/960px-Logo_NDR_Fernsehen_2017.svg.png",NDR Mecklenburg-Vorpommern
+https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_mv/master.m3u8
 #EXTINF:-1 tvg-id="mdr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/960px-MDR_Logo_2017.svg.png",MDR Fernsehen
 https://mdr-live.ard-mcdn.de/mdr/live/hls/de/master.m3u8
+#EXTINF:-1 tvg-id="mdr-sa" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/960px-MDR_Logo_2017.svg.png",MDR Sachsen-Anhalt
+https://mdrtvsahls.akamaized.net/hls/live/2016879/mdrtvsa/index.m3u8
+#EXTINF:-1 tvg-id="mdr-th" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/MDR_Logo_2017.svg/960px-MDR_Logo_2017.svg.png",MDR Thüringen
+https://mdrtvthhls.akamaized.net/hls/live/2016880/mdrtvth/index.m3u8
 #EXTINF:-1 tvg-id="hr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/HR-Fernsehen_Logo_2023.svg/960px-HR-Fernsehen_Logo_2023.svg.png",hr-fernsehen
 https://hr-live.ard-mcdn.de/hr/live/hls/de/master.m3u8
 #EXTINF:-1 tvg-id="rbb" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Rbb_Fernsehen_Logo_2017.08.svg/960px-Rbb_Fernsehen_Logo_2017.08.svg.png",rbb Fernsehen
 https://rbb-hls-berlin.akamaized.net/hls/live/2017824/rbb_berlin/master.m3u8
+#EXTINF:-1 tvg-id="rbb-bb" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Rbb_Fernsehen_Logo_2017.08.svg/960px-Rbb_Fernsehen_Logo_2017.08.svg.png",rbb Brandenburg
+https://rbb-hls-brandenburg.akamaized.net/hls/live/2017825/rbb_brandenburg/master.m3u8
 #EXTINF:-1 tvg-id="sr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/SR_Fernsehen_Logo_2023.svg/960px-SR_Fernsehen_Logo_2023.svg.png",SR Fernsehen
 https://srfs.akamaized.net/hls/live/689649/srfsgeo/index.m3u8
 #EXTINF:-1 tvg-id="radiobremen" tvg-logo="https://i.imgur.com/wsTOcuX.png",Radio Bremen
 https://rbhlslive.akamaized.net/hls/live/2020435/rbfs/master.m3u8
+#EXTINF:-1 tvg-id="dw-en",DW English
+https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8
+#EXTINF:-1 tvg-id="weltderwunder" tvg-logo="https://i.imgur.com/DLXssJe.png",Welt der Wunder
+https://wdw.iptv-playoutcenter.de/wdw/wdw1/playlist.m3u8
+#EXTINF:-1 tvg-id="dokusat" tvg-logo="https://i.imgur.com/GadfTwF.png",Dokusat
+https://muc3.iptv-playoutcenter.de/dokusat/dokusat1/playlist.m3u8
+#EXTINF:-1 tvg-id="mts" tvg-logo="https://i.imgur.com/SLrjImc.png",More Than Sports TV
+https://mts1.iptv-playoutcenter.de/mts/mts-web/playlist.m3u8
+#EXTINF:-1 tvg-id="deluxemusic" tvg-logo="https://i.imgur.com/HimuPPb.png",Deluxe Music
+https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/13456_264_live.m3u8
+#EXTINF:-1 tvg-id="deluxedance" tvg-logo="https://i.imgur.com/Qu7t15Y.png",Deluxe Dance
+https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8
+#EXTINF:-1 tvg-id="deluxerap" tvg-logo="https://i.imgur.com/s3h67hx.png",Deluxe Rap
+https://sdn-global-live-streaming-packager-cache.3qsdn.com/65183/65183_264_live.m3u8
+#EXTINF:-1 tvg-id="volksmusik" tvg-logo="https://i.imgur.com/EsWuCJ3.png",Volksmusik TV
+https://vmtv.iptv-playoutcenter.de/vmtv/vmtv1/playlist.m3u8
+#EXTINF:-1 tvg-id="ric" tvg-logo="https://i.imgur.com/4wMZ8Em.png",RiC
+https://rictv.iptv-playoutcenter.de/rictv/rictv-web/playlist.m3u8
+#EXTINF:-1 tvg-id="swr3tv" tvg-logo="https://i.imgur.com/PxSgxRO.jpg",SWR3 Visual Radio
+https://swrswr3vr-hls.akamaized.net/hls/live/2018683/swr3vr/master.m3u8
+#EXTINF:-1 tvg-id="dasding" tvg-logo="https://i.imgur.com/BmklHs8.png",DASDING
+https://swrdasdingvr-hls.akamaized.net/hls/live/2018681/dasdingvr/master.m3u8
+#EXTINF:-1 tvg-id="1livetv" tvg-logo="https://i.imgur.com/RbqDMYx.png",1LIVE Fernsehen
+https://wdrfs247.akamaized.net/hls/live/681509/wdr_msl4_fs247/index.m3u8
+#EXTINF:-1 tvg-id="bibeltv-impuls" tvg-logo="https://i.imgur.com/k4tbW3W.png",Bibel TV Impuls
+https://bibeltv02.iptv-playoutcenter.de/bibeltv02/bibeltv02.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="bibeltv-musik" tvg-logo="https://i.imgur.com/yIqOcP5.png",Bibel TV Musik
+https://bibeltv03.iptv-playoutcenter.de/bibeltv03/bibeltv03.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="hse" tvg-logo="https://i.imgur.com/IecRNCk.png",HSE
+https://hse24.akamaized.net/hls/live/2006663/hse24/playlist.m3u8
+#EXTINF:-1 tvg-id="hse-extra" tvg-logo="https://i.imgur.com/nvMpbip.png",HSE Extra
+https://hse24extra.akamaized.net/hls/live/2006596/hse24extra/playlist.m3u8
+#EXTINF:-1 tvg-id="hse-trend" tvg-logo="https://i.imgur.com/qwh2urX.png",HSE Trend
+https://hse24trend.akamaized.net/hls/live/2006597/hse24trend/playlist.m3u8
+#EXTINF:-1 tvg-id="sonnenklar" tvg-logo="https://i.imgur.com/g4QeXwF.png",Sonnenklar TV
+http://euvia.cdn.ses-ps.com/HLS-Live/index.m3u8
+#EXTINF:-1 tvg-id="juwelo" tvg-logo="https://i.imgur.com/vmX8Qin.png",Juwelo
+https://sdn-global-live-streaming-packager-cache.3qsdn.com/7441/7441_264_live.m3u8
+#EXTINF:-1 tvg-id="noa4" tvg-logo="https://i.imgur.com/7A2LRKI.png",Noa4 Hamburg
+https://hls1.wtnet.de/noa4hh/apple/wifi6500.m3u8
+#EXTINF:-1 tvg-id="kieltv" tvg-logo="https://i.imgur.com/eToHabX.png",Kiel TV
+https://live-cdn.oksh.de/play/hls/kieltv/index.m3u8
+#EXTINF:-1 tvg-id="flensburgtv" tvg-logo="https://i.imgur.com/NPbfgQC.png",Flensburg TV
+https://live-cdn.oksh.de/play/hls/flensburgtv/index.m3u8
+#EXTINF:-1 tvg-id="tv38" tvg-logo="https://i.imgur.com/ob9JJPU.png",TV38
+https://h057.video-stream-hosting.de/tv38-live/_definst_/smil:livestream.smil/playlist.m3u8?ref=
+#EXTINF:-1 tvg-id="alex" tvg-logo="https://i.imgur.com/eTmHk4e.png",Alex Berlin
+https://alex-stream.rosebud-media.de/bounce/alexlivetv50.smil/index.m3u8
+#EXTINF:-1 tvg-id="teltowkanal" tvg-logo="https://i.imgur.com/G0cImlU.png",teltOwkanal
+https://h056.video-stream-hosting.de/easycast8-live/_definst_/mp4:livestreamhd8/playlist.m3u8
+#EXTINF:-1 tvg-id="seenluft24" tvg-logo="https://i.imgur.com/3TgBg9v.jpg",Seenluft24
+https://h056.video-stream-hosting.de/easycast7-live/_definst_/mp4:livestreamhd20/playlist.m3u8?ref=
+#EXTINF:-1 tvg-id="lausitzwelle" tvg-logo="https://i.imgur.com/4kYF4bK.png",Lausitzwelle
+https://h056.video-stream-hosting.de/easycast11-live/_definst_/mp4:livestreamhd2/playlist.m3u8?ref=
+#EXTINF:-1 tvg-id="nrwision" tvg-logo="https://i.imgur.com/RkF2Kmx.png",NRWision
+https://fms.nrwision.de/live/ngrp:livestreamHD.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="saarland1" tvg-logo="https://i.imgur.com/OodehFV.png",Saarland Fernsehen 1
+https://saarland1.iptv-playoutcenter.de/saarland1/saarland1.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="regiotv-s" tvg-logo="https://i.imgur.com/3koyLef.png",Regio TV Stuttgart
+https://regiotv-s.iptv-playoutcenter.de/regiotv-s/regiotv-s.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="regiotv-b" tvg-logo="https://i.imgur.com/3koyLef.png",Regio TV Bodensee
+https://regiotv-b.iptv-playoutcenter.de/regiotv-b/regiotv-b.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="filstalwelle" tvg-logo="https://i.imgur.com/19iKLvf.png",Filstalwelle
+https://h055.video-stream-hosting.de/filstalwelle-live/_definst_/mp4:livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="muenchentv" tvg-logo="https://i.imgur.com/lt7xNWW.png",München TV
+https://muenchentv.iptv-playoutcenter.de/muenchentv/muenchentv.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="frankenfernsehen" tvg-logo="https://i.imgur.com/3pGGLLD.png",Franken Fernsehen
+https://frankentv.iptv-playoutcenter.de/frankentv/frankentv.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="frankenplus",FrankenPlus
+https://stream01.welocal.stream/stream/fhd-frankenplus_119/ngrp:stream_all/playlist.m3u8
+#EXTINF:-1 tvg-id="augsburgtv" tvg-logo="https://i.imgur.com/27AKMUL.png",Augsburg TV
+https://stream02.welocal.stream/stream/fhd-augsburgtv_104951/ngrp:stream_all/playlist.m3u8
+#EXTINF:-1 tvg-id="allgaeutv" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Allg%C3%A4u_TV_Logo_%282021%29.svg/960px-Allg%C3%A4u_TV_Logo_%282021%29.svg.png",Allgäu TV
+https://stream01.welocal.stream/stream/fhd-allgaeutv_25679/ngrp:stream_all/playlist.m3u8
+#EXTINF:-1 tvg-id="tvingolstadt" tvg-logo="https://i.imgur.com/Ymh11VV.png",TV Ingolstadt
+https://stream01.welocal.stream/stream/fhd-tvingolstadt_44349/ngrp:stream_all/playlist.m3u8
+#EXTINF:-1 tvg-id="oberpfalztv" tvg-logo="https://i.imgur.com/ISI5KDd.png",Oberpfalz TV
+https://oberpfalztv.iptv-playoutcenter.de/oberpfalztv/oberpfalztv.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="tvmainfranken" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/tvmainfranken.png",TV Mainfranken
+https://tvtouringw.iptv-playoutcenter.de/tvtouringw/tvtouringw.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="tvo" tvg-logo="https://i.imgur.com/tjD9fX2.png",TV Oberfranken
+https://tvoberfranken.iptv-playoutcenter.de/tvoberfranken/tvoberfranken.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="tva" tvg-logo="https://i.imgur.com/Gg6d4Jb.png",TVA Regensburg
+https://tvaktuellr.iptv-playoutcenter.de/tvaktuellr/tvaktuellr.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="niederbayerntv" tvg-logo="https://i.imgur.com/0wnFhNi.png",Niederbayern TV
+https://stream03.welocal.stream/stream/fhd-nbypassau_49171/ngrp:stream_all/index.m3u8
+#EXTINF:-1 tvg-id="leipzig" tvg-logo="https://i.imgur.com/easmJUw.png",Leipzig Fernsehen
+https://leipzig.iptv-playoutcenter.de/leipzig/leipzigfernsehen.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="dresden" tvg-logo="https://i.imgur.com/rnvprGj.png",Dresden Fernsehen
+https://dresden.iptv-playoutcenter.de/dresden/dresdenfernsehen.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="chemnitz" tvg-logo="https://i.imgur.com/4SEAbVf.png",Chemnitz Fernsehen
+https://chemnitz.iptv-playoutcenter.de/chemnitz/chemnitzfernsehen.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="sachsen1" tvg-logo="https://i.imgur.com/2EXNdd8.png",Sachsen Eins
+https://sachsen1.iptv-playoutcenter.de/sachsen1/sachsen1.stream_1/playlist.m3u8
+#EXTINF:-1 tvg-id="mdf1" tvg-logo="https://i.imgur.com/IFGXK6u.png",MDF.1 Magdeburg
+http://58bd5b7a98e04.streamlock.net/medienasa-live/mdf1_high/playlist.m3u8
+#EXTINF:-1 tvg-id="ran1" tvg-logo="https://i.imgur.com/zRg2BEa.png",RAN1
+http://58bd5b7a98e04.streamlock.net/medienasa-live/ran1_high/playlist.m3u8
+#EXTINF:-1 tvg-id="rbw" tvg-logo="https://i.imgur.com/A0UKdix.png",RBW
+http://58bd5b7a98e04.streamlock.net/medienasa-live/rbw_high/playlist.m3u8
+#EXTINF:-1 tvg-id="okmd" tvg-logo="https://i.imgur.com/zftoymR.png",Offener Kanal Magdeburg
+http://58bd5b7a98e04.streamlock.net/medienasa-live/ok-magdeburg_high/playlist.m3u8
+#EXTINF:-1 tvg-id="fotos" group-title="Fotos",Fotos
+fotos:
+#EXTINF:-1 tvg-id="radio-deutschlandfunk" group-title="Radio",Deutschlandfunk
+https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3
+#EXTINF:-1 tvg-id="radio-deutschlandfunkkultur" group-title="Radio",Deutschlandfunk Kultur
+https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3
+#EXTINF:-1 tvg-id="radio-deutschlandfunknova" group-title="Radio",Deutschlandfunk Nova
+https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3
+#EXTINF:-1 tvg-id="radio-wdr2" group-title="Radio",WDR 2
+https://wdr-wdr2-rheinland.icecastssl.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-wdr3" group-title="Radio",WDR 3
+https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-wdr4" group-title="Radio",WDR 4
+https://wdr-wdr4-live.icecastssl.wdr.de/wdr/wdr4/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-wdr5" group-title="Radio",WDR 5
+https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-1live" group-title="Radio",1LIVE
+https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-ndrinfo" group-title="Radio",NDR Info
+https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-ndr1niedersachsen" group-title="Radio",NDR 1 Niedersachsen
+https://icecast.ndr.de/ndr/ndr1niedersachsen/hannover/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-ndr2" group-title="Radio",NDR 2
+https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-ndrkultur" group-title="Radio",NDR Kultur
+https://icecast.ndr.de/ndr/ndrkultur/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-bayern1" group-title="Radio",Bayern 1
+https://dispatcher.rndfnk.com/br/br1/obb/mp3/mid
+#EXTINF:-1 tvg-id="radio-bayern2" group-title="Radio",Bayern 2
+https://dispatcher.rndfnk.com/br/br2/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-bayern3" group-title="Radio",Bayern 3
+https://dispatcher.rndfnk.com/br/br3/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-br24" group-title="Radio",BR24
+https://dispatcher.rndfnk.com/br/br24/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-brklassik" group-title="Radio",BR-Klassik
+https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high
+#EXTINF:-1 tvg-id="radio-brheimat" group-title="Radio",BR Heimat
+https://dispatcher.rndfnk.com/br/brheimat/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-swr1badenwuerttemberg" group-title="Radio",SWR1 Baden-Württemberg
+https://liveradio.swr.de/sw282p3/swr1bw/play.mp3
+#EXTINF:-1 tvg-id="radio-swr1rheinlandpfalz" group-title="Radio",SWR1 Rheinland-Pfalz
+https://liveradio.swr.de/sw282p3/swr1rp/play.mp3
+#EXTINF:-1 tvg-id="radio-swrkultur" group-title="Radio",SWR Kultur
+https://liveradio.swr.de/sw282p3/swr2/play.mp3
+#EXTINF:-1 tvg-id="radio-swr3" group-title="Radio",SWR3
+https://liveradio.swr.de/sw282p3/swr3/play.mp3
+#EXTINF:-1 tvg-id="radio-swr4badenwuerttemberg" group-title="Radio",SWR4 Baden-Württemberg
+https://liveradio.swr.de/sw282p3/swr4bw/play.mp3
+#EXTINF:-1 tvg-id="radio-swraktuell" group-title="Radio",SWR Aktuell
+https://liveradio.swr.de/sw282p3/swraktuell/play.mp3
+#EXTINF:-1 tvg-id="radio-hr1" group-title="Radio",hr1
+https://dispatcher.rndfnk.com/hr/hr1/live/mp3/high
+#EXTINF:-1 tvg-id="radio-hr2kultur" group-title="Radio",hr2-kultur
+https://dispatcher.rndfnk.com/hr/hr2/live/mp3/high
+#EXTINF:-1 tvg-id="radio-hr3" group-title="Radio",hr3
+https://dispatcher.rndfnk.com/hr/hr3/live/mp3/high
+#EXTINF:-1 tvg-id="radio-hr4" group-title="Radio",hr4
+https://dispatcher.rndfnk.com/hr/hr4/mitte/mp3/high
+#EXTINF:-1 tvg-id="radio-hrinfo" group-title="Radio",hr-info
+https://dispatcher.rndfnk.com/hr/hrinfo/live/mp3/high
+#EXTINF:-1 tvg-id="radio-rbb24inforadio" group-title="Radio",rbb24 Inforadio
+https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-radioeins" group-title="Radio",radioeins
+https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-rbb888" group-title="Radio",rbb 88.8
+https://dispatcher.rndfnk.com/rbb/rbb888/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-antennebrandenburg" group-title="Radio",Antenne Brandenburg
+https://dispatcher.rndfnk.com/rbb/antennebrandenburg/live/mp3/mid
+#EXTINF:-1 tvg-id="radio-sr1" group-title="Radio",SR 1
+https://liveradio.sr.de/sr/sr1/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-sr2kulturradio" group-title="Radio",SR 2 Kulturradio
+https://liveradio.sr.de/sr/sr2/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-sr3saarlandwelle" group-title="Radio",SR 3 Saarlandwelle
+https://liveradio.sr.de/sr/sr3/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-bremeneins" group-title="Radio",Bremen Eins
+https://icecast.radiobremen.de/rb/bremeneins/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="radio-bremenzwei" group-title="Radio",Bremen Zwei
+https://icecast.radiobremen.de/rb/bremenzwei/live/mp3/128/stream.mp3
+#EXTINF:-1 tvg-id="podcast-1" group-title="Podcast",tagesschau 20 Uhr
+https://www.tagesschau.de/multimedia/sendung/tagesschau_20_uhr/podcast-ts2000-audio-100~podcast.xml
+#EXTINF:-1 tvg-id="podcast-2" group-title="Podcast",11KM: der tagesschau-Podcast
+https://www.tagesschau.de/multimedia/podcasts/11km/index~podcast.xml
+#EXTINF:-1 tvg-id="podcast-3" group-title="Podcast",Der Tag
+https://www.deutschlandfunk.de/podcast-104.xml
+#EXTINF:-1 tvg-id="podcast-4" group-title="Podcast",Hintergrund
+https://www.deutschlandfunk.de/hintergrund-102.xml
+#EXTINF:-1 tvg-id="podcast-5" group-title="Podcast",Kalenderblatt
+https://www.deutschlandfunk.de/dlf-kalenderblatt-100.xml
+#EXTINF:-1 tvg-id="podcast-6" group-title="Podcast",Sprechstunde
+https://www.deutschlandfunk.de/sprechstunde-102.xml
+#EXTINF:-1 tvg-id="podcast-7" group-title="Podcast",Lange Nacht
+https://www.deutschlandfunkkultur.de/lange-nacht-106.xml
+#EXTINF:-1 tvg-id="podcast-8" group-title="Podcast",Eins zu Eins. Der Talk
+https://feeds.br.de/eins-zu-eins-der-talk/feed.xml
+#EXTINF:-1 tvg-id="podcast-9" group-title="Podcast",Blaue Couch
+https://feeds.br.de/blaue-couch/feed.xml
+#EXTINF:-1 tvg-id="podcast-10" group-title="Podcast",radioWissen
+https://feeds.br.de/radiowissen/feed.xml
+#EXTINF:-1 tvg-id="podcast-11" group-title="Podcast",SWR1 Leute
+https://www.swr.de/~podcast/swr1/podcast-swr1-leute-100.xml
+#EXTINF:-1 tvg-id="podcast-12" group-title="Podcast",SWR Kultur Forum
+https://www.swr.de/~podcast/swrkultur/programm/podcast-forum-100.xml
+#EXTINF:-1 tvg-id="podcast-13" group-title="Podcast",hr1 Talk
+https://podcast.hr.de/hr1_talk/podcast.xml
+#EXTINF:-1 tvg-id="podcast-14" group-title="Podcast",hr2 Doppelkopf
+https://podcast.hr.de/hr2_doppelkopf/podcast.xml
+#EXTINF:-1 tvg-id="podcast-15" group-title="Podcast",WDR Zeitzeichen
+https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast
+#EXTINF:-1 tvg-id="podcast-16" group-title="Podcast",Das philosophische Radio
+https://www1.wdr.de/mediathek/audio/wdr5/wdr5-das-philosophische-radio/dasphilosophischeradio100.podcast
+#EXTINF:-1 tvg-id="podcast-17" group-title="Podcast",Quarks Daily
+https://www1.wdr.de/mediathek/audio/daily-quarks/daily-quarks-podcast-104.podcast
+#EXTINF:-1 tvg-id="podcast-18" group-title="Podcast",Hart aber fair
+https://www1.wdr.de/mediathek/video/podcast/channel-hartaberfair-100.podcast
+#EXTINF:-1 tvg-id="podcast-19" group-title="Podcast",3nach9
+https://www.butenunbinnen.de/feed/podcast/drei-nach-neun-podcast-108.xml
+#EXTINF:-1 tvg-id="podcast-20" group-title="Podcast",Lanz + Precht
+https://cdn.julephosting.de/podcasts/1355-lanz-precht/feed.rss
+#EXTINF:-1 tvg-id="podcast-21" group-title="Podcast",Sternstunde Philosophie
+https://www.srf.ch/feed/podcast/sd/28426f25-6beb-4264-8ca9-ddddf717d6ea.xml
+#EXTINF:-1 tvg-id="podcast-22" group-title="Podcast",Alles gesagt?
+https://feeds.simplecast.com/Y_bRXaw2
+#EXTINF:-1 tvg-id="podcast-23" group-title="Podcast",Was jetzt?
+https://feeds.simplecast.com/Xtqjn37O
+#EXTINF:-1 tvg-id="podcast-24" group-title="Podcast",ZEIT Verbrechen
+https://feeds.simplecast.com/dnJhzmyN
+#EXTINF:-1 tvg-id="podcast-25" group-title="Podcast",Hotel Matze
+https://hotelmatze.podigee.io/feed/mp3
+#EXTINF:-1 tvg-id="podcast-26" group-title="Podcast",Lage der Nation
+https://feeds.lagedernation.org/feeds/ldn-mp3.xml

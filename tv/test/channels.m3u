@@ -5,5 +5,11 @@ av://lavfi:testsrc=size=320x180
 av://lavfi:testsrc2=size=320x180
 #EXTINF:-1 tvg-id="c",Drei
 av://lavfi:smptebars=size=320x180
+#EXTINF:-1 tvg-id="fotos" group-title="Fotos",Fotos
+fotos:
+#EXTINF:-1 tvg-id="radio-test" group-title="Radio",Funk
+av://lavfi:sine=frequency=300
+#EXTINF:-1 tvg-id="podcast-1" group-title="Podcast",Gespräch
+FEED
 #EXTINF:-1 tvg-id="broken",Kaputt
 MASTER

@@ -14,11 +14,17 @@ local opts = {
     logos = "~~/logos",
     mixer = "~~/windows-volume.lua",
     temp = os.getenv("TEMP") or ".",
+    title = "",    -- name on the start screen. Empty: the window title from mpv.conf
+    photos = "",   -- folder of the photo channel. Empty: Pictures/<title>
+    positions = "~~/podcasts.json",
+    splash = 1.5,  -- seconds the start screen stays at least
     -- Programme of one day (%s). Public APIs of the broadcasters, no key needed.
     ard = "https://programm-api.ard.de/program/api/program?day=%s",
     zdf = "https://zdf-prod-futura.zdf.de/mediathekV2/live-tv/%s",
 }
 require("mp.options").read_options(opts, "tv")
+local TITLE = opts.title ~= "" and opts.title or mp.get_property("title", "")
+local PHOTOS = opts.photos ~= "" and opts.photos or "~/Pictures/" .. TITLE
 
 local SCREEN_SECONDS = 60 -- an untouched overview or settings screen closes by itself
 local GRID = 120 * 60     -- seconds of programme next to each other in the overview
@@ -29,9 +35,23 @@ local QUIETEST_START = 30 -- an evening that ended silent must not look like a b
 local GUIDE_MINUTES = 30  -- how often the programme is fetched again
 local PATIENCE = 20       -- seconds without a moving picture before reconnecting
 local RETRY = 3           -- seconds until a retry after the stream reported an error
+local EPISODES = 30       -- how many of the newest episodes of a podcast are lined up
+local RESUME_HOURS = 20   -- a podcast continues where she stopped, unless that is long ago and there is a new episode
+local IMAGES = {jpg = true, jpeg = true, png = true, webp = true, bmp = true, gif = true}
+
+-- Name, then background, card, raised card, text, accent as RRGGBB. The first one is the default.
+local PALETTES = {
+    {"Nacht", "0E1116", "1A1F29", "2B3445", "F3F5F8", "5BB8FF"},
+    {"Koralle", "16121A", "241D2B", "3A3046", "F8F3F6", "FF8A6B"},
+    {"Wald", "0D1512", "17241E", "27392F", "F0F6F2", "5FD69A"},
+    {"Lavendel", "121120", "1D1B33", "302D52", "F4F3FB", "A99BFF"},
+    {"Kamin", "2B1B12", "422C1E", "6F5034", "FFF4E0", "FFB347"},
+    {"Kontrast", "000000", "1A1A1A", "3A3A3A", "FFFFFF", "FFE600"},
+}
 
 -- What the settings screen offers. The values are kept in settings.json.
 local SETTINGS = {
+    {key = "palette", name = "Farben", min = 1, max = #PALETTES, step = 1, default = 1},
     {key = "size", name = "Größe der Anzeige", min = 80, max = 130, step = 10, default = 100, unit = " %"},
     {key = "text", name = "Schriftgröße", min = 80, max = 130, step = 10, default = 100, unit = " %"},
     {key = "edge", name = "Abstand zum Rand", min = 0, max = 6, step = 1, default = 0, unit = " %"},
@@ -39,9 +59,9 @@ local SETTINGS = {
     {name = "Alles zurücksetzen"},
 }
 
--- Colours are BGR, as ASS wants them
-local DARK, EARTH, BROWN, CREAM = "121B2B", "1E2C42", "34506F", "E0F4FF"
-local AMBER, RED, WHITE = "47B3FF", "3C50F0", "FFFFFF"
+-- Colours are BGR, as ASS wants them. These five come from the chosen palette.
+local BACK, CARD, RAISED, INK, ACCENT
+local RED, WHITE = "3C50F0", "FFFFFF"
 local LOGO_W, LOGO_H = 320, 180 -- size of the files setup.ps1 writes
 
 local function path(p) return mp.command_native({"expand-path", p}) end
@@ -55,14 +75,15 @@ local function save(file, content)
 end
 
 local function read_channels(file)
-    local list, name, id = {}, nil, nil
+    local list, name, id, group = {}, nil, nil, nil
     for line in io.lines(file) do
         line = line:gsub("^\239\187\191", ""):gsub("%s+$", "")
         if line:find("^#EXTINF") then
             name, id = line:match(",([^,]*)$"), line:match('tvg%-id="([^"]*)"')
+            group = line:match('group%-title="([^"]*)"') -- Fotos, Radio, Podcast. Without: TV
         elseif line ~= "" and line:sub(1, 1) ~= "#" then
-            list[#list + 1] = {name = name or line, id = id, url = line}
-            name, id = nil, nil
+            list[#list + 1] = {name = name or line, id = id, group = group, url = line}
+            name, id, group = nil, nil, nil
         end
     end
     return list
@@ -75,6 +96,11 @@ local settings = {}
 
 local function set_setting(item, value)
     settings[item.key] = math.max(item.min, math.min(item.max, tonumber(value) or item.default))
+    if item.key == "palette" then
+        local function bgr(rgb) return rgb:sub(5, 6) .. rgb:sub(3, 4) .. rgb:sub(1, 2) end
+        local p = PALETTES[settings.palette]
+        BACK, CARD, RAISED, INK, ACCENT = bgr(p[2]), bgr(p[3]), bgr(p[4]), bgr(p[5]), bgr(p[6])
+    end
 end
 
 do
@@ -92,6 +118,7 @@ local selected = 1         -- line in the overview: a channel, or after the last
 local cursor = nil         -- selected moment in the overview, nil = now
 local setting = 1          -- line in the settings
 local banner_visible, volume_visible, started, failed = false, false, false, false
+local notice = nil         -- what to say instead of "no reception"
 local last_pos, stalled = nil, 0
 local presses = 0          -- how often louder was pressed at the maximum
 local windows_before = nil -- Windows volume before the TV raised it
@@ -159,7 +186,9 @@ end
 -- All known programmes of a channel in order. Of several for the same time (two sources, regional
 -- versions) one with a description wins.
 local function programmes(channel)
-    local id = GUIDE_ID[channel.id] or channel.id or ""
+    -- Regional versions (ndr-hh) show the programme of their channel (ndr).
+    local id = channel.id or ""
+    id = GUIDE_ID[id] or id:match("^[^-]+") or id
     if not merged[id] then
         local all, list = {}, {}
         for _, source in pairs(guide) do
@@ -224,7 +253,7 @@ end
 local function backdrop(ass, x, y, w, h)
     ass:new_event()
     ass:pos(0, 0)
-    ass:append("{\\an7\\bord0\\shad0\\1c&H" .. DARK .. "&}")
+    ass:append("{\\an7\\bord0\\shad0\\1c&H" .. BACK .. "&}")
     ass:draw_start()
     ass:rect_cw(0, 0, win_w, win_h)
     if x then ass:rect_ccw(px(x), py(y), px(x + w), py(y + h)) end
@@ -233,7 +262,7 @@ end
 
 -- A bar that is filled up to part (0 to 1)
 local function bar(ass, x, y, w, h, part, color)
-    box(ass, x, y - h / 2, w, h, BROWN, "00", h / 2)
+    box(ass, x, y - h / 2, w, h, RAISED, "00", h / 2)
     if part > 0 then box(ass, x, y - h / 2, math.max(h, w * math.min(1, part)), h, color, "00", h / 2) end
 end
 
@@ -247,12 +276,21 @@ local function text(ass, x, y, align, size, color, str, max_x)
     ass:append(mp.command_native({"escape-ass", str}))
 end
 
--- White card with the logo on it, or the channel's name if there is no logo.
-local function logo(ass, channel, x, y, h)
+-- The logo of the program: a round button with the first letter of its name.
+local function draw_logo(ass, x, y, r)
+    box(ass, x - r, y - r, 2 * r, 2 * r, ACCENT, "00", r)
+    box(ass, x - r * 0.84, y - r * 0.84, r * 1.68, r * 1.68, BACK, "00", r * 0.84)
+    box(ass, x - r * 0.76, y - r * 0.76, r * 1.52, r * 1.52, ACCENT, "00", r * 0.76)
+    text(ass, x, y, 5, r * 1.05 / view.text, BACK, TITLE:sub(1, 1))
+end
+
+-- White card with the logo on it. Without a logo: the channel's name, or the round button where the name is next to it.
+local function logo(ass, channel, x, y, h, button)
     local w, pad = h * LOGO_W / LOGO_H, h * 0.08
     local file = channel.id and path(opts.logos .. "/" .. channel.id .. ".bgra")
     local f = file and io.open(file, "rb")
-    if not f then return text(ass, x, y + h / 2, 4, 34, CREAM, channel.name, x + w) end
+    if not f and button then return draw_logo(ass, x + w / 2, y + h / 2, h * 0.45) end
+    if not f then return text(ass, x, y + h / 2, 4, 34, INK, channel.name, x + w) end
     f:close()
     box(ass, x, y, w, h, WHITE, "00", 12)
     local function round(v) return math.floor(v + 0.5) end
@@ -309,9 +347,9 @@ local function draw_progress(ass, x, y, w, p)
     local from, minutes = hm(p.start), math.max(1, math.ceil((p.stop - os.time()) / 60))
     local to = ("%s  ·  noch %d Min."):format(hm(p.stop), minutes)
     local left, right = width_of(from, 40) + 24, width_of(to, 40) + 24
-    text(ass, x, y, 4, 40, CREAM, from)
-    text(ass, x + w, y, 6, 40, CREAM, to)
-    bar(ass, x + left, y + 3, w - left - right, 18, (os.time() - p.start) / (p.stop - p.start), AMBER)
+    text(ass, x, y, 4, 40, INK, from)
+    text(ass, x + w, y, 6, 40, INK, to)
+    bar(ass, x + left, y + 3, w - left - right, 18, (os.time() - p.start) / (p.stop - p.start), ACCENT)
 end
 
 local function draw_banner(ass)
@@ -321,18 +359,18 @@ local function draw_banner(ass)
     local lines = now and now.text ~= "" and math.min(2, math.floor((view.h * 0.45 - 50 - em(195)) / em(53))) or 0
     local h = math.max(200, 50 + em(195 + 53 * lines))
     local y = view.h - 45 - h
-    box(ass, 60, y, view.w - 120, h, DARK, "18", 28)
-    text(ass, 150, y + h / 2, 5, 110, AMBER, tostring(current))
-    logo(ass, channel, 245, y + h / 2 - 70, 140)
+    box(ass, 60, y, view.w - 120, h, BACK, "18", 28)
+    text(ass, 150, y + h / 2, 5, 110, ACCENT, tostring(current))
+    logo(ass, channel, 245, y + h / 2 - 70, 140, true)
     if failed or not now then
-        text(ass, x, y + h * (failed and 0.35 or 0.5), 4, 92, CREAM, channel.name, x + w)
-        if failed then text(ass, x, y + h * 0.75, 4, 48, AMBER, "Kein Empfang. Einen Moment bitte …", x + w) end
+        text(ass, x, y + h * (failed and 0.35 or 0.5), 4, 92, INK, channel.name, x + w)
+        if failed then text(ass, x, y + h * 0.75, 4, 48, ACCENT, notice or "Kein Empfang. Einen Moment bitte …", x + w) end
         return
     end
-    text(ass, x, y + 25 + em(24), 4, 44, AMBER, channel.name, x + w)
-    paragraph(ass, x, y + 25 + em(88), w, 1, 76, CREAM, now.title)
+    text(ass, x, y + 25 + em(24), 4, 44, ACCENT, channel.name, x + w)
+    paragraph(ass, x, y + 25 + em(88), w, 1, 76, INK, now.title)
     draw_progress(ass, x, y + 25 + em(160), w, now)
-    paragraph(ass, x, y + 25 + em(220), w, lines, 46, CREAM, now.text)
+    paragraph(ass, x, y + 25 + em(220), w, lines, 46, INK, now.text)
 end
 
 -- The TV picture keeps running in the corner of the overview. Without arguments: on the whole screen.
@@ -366,11 +404,11 @@ local function draw_programmes(ass, words, channel, x, y, w, h, from, is_selecte
             any = true
             local left = x + w * math.max(0, (p.start - from) / GRID)
             local right = x + w * math.min(1, (p.stop - from) / GRID)
-            local fill, color, small = EARTH, CREAM, AMBER
+            local fill, color, small = CARD, INK, ACCENT
             if p == chosen then
-                fill, color, small = AMBER, DARK, DARK
+                fill, color, small = ACCENT, BACK, BACK
             elseif p.start <= os.time() then
-                fill = BROWN
+                fill = RAISED
             end
             box(ass, left + 2, y + 3, right - left - 4, h - 6, fill, "00", math.min(10, (right - left) / 4))
             if right - left > 100 then
@@ -380,8 +418,8 @@ local function draw_programmes(ass, words, channel, x, y, w, h, from, is_selecte
         end
     end
     if not any then
-        box(ass, x + 2, y + 3, w - 4, h - 6, is_selected and AMBER or EARTH, "00", 10)
-        text(words, x + 16, y + h / 2, 4, 42, is_selected and DARK or CREAM, channel.name)
+        box(ass, x + 2, y + 3, w - 4, h - 6, is_selected and ACCENT or CARD, "00", 10)
+        text(words, x + 16, y + h / 2, 4, 42, is_selected and BACK or INK, channel.name)
     end
 end
 
@@ -404,23 +442,24 @@ local function draw_list(ass)
     local chosen = channel and on_air(channel, cursor or now)
     local ix, time = x + picture_w + 40, hm(now) .. " Uhr"
     local iw, y = right - ix, 30
-    text(ass, right, y + em(24), 6, 42, CREAM, time)
+    text(ass, right, y + em(24), 6, 42, INK, time)
     if channel then
-        text(ass, ix, y + em(24), 4, 42, AMBER, selected .. "  ·  " .. channel.name, right - width_of(time, 42) - 30)
+        text(ass, ix, y + em(24), 4, 42, ACCENT, selected .. "  ·  " .. channel.name, right - width_of(time, 42) - 30)
     end
     if chosen then
-        paragraph(ass, ix, y + em(84), iw, 1, 64, CREAM, chosen.title)
+        paragraph(ass, ix, y + em(84), iw, 1, 64, INK, chosen.title)
         if chosen.start <= now then
             draw_progress(ass, ix, y + em(146), iw, chosen)
         else
-            text(ass, ix, y + em(146), 4, 40, CREAM, hm(chosen.start) .. " bis " .. hm(chosen.stop) .. " Uhr")
+            text(ass, ix, y + em(146), 4, 40, INK, hm(chosen.start) .. " bis " .. hm(chosen.stop) .. " Uhr")
         end
-        paragraph(ass, ix, y + em(200), iw, math.min(3, math.floor((info - em(177)) / em(46))), 40, CREAM, chosen.text)
+        paragraph(ass, ix, y + em(200), iw, math.min(3, math.floor((info - em(177)) / em(46))), 40, INK, chosen.text)
     elseif channel then
-        text(ass, ix, y + em(84), 4, 64, CREAM, "Keine Programminfo")
+        local what = {Fotos = "Deine Fotos", Radio = "Radio", Podcast = "Podcast: die neuesten Folgen"}
+        text(ass, ix, y + em(84), 4, 64, INK, what[channel.group] or "Keine Programminfo", right)
     else
-        text(ass, ix, y + em(84), 4, 64, CREAM, "Einstellungen")
-        text(ass, ix, y + em(146), 4, 40, CREAM, "Größe, Schrift und mehr", right)
+        text(ass, ix, y + em(84), 4, 64, INK, "Einstellungen")
+        text(ass, ix, y + em(146), 4, 40, INK, "Größe, Schrift und mehr", right)
     end
 
     -- The channels
@@ -429,9 +468,9 @@ local function draw_list(ass)
     local logo_x = x + em(66) + 16
     local grid_x = logo_x + logo_h * LOGO_W / LOGO_H + 20
     y = 60 + info
-    text(ass, x, y + ticks / 2, 4, 38, AMBER, os.date("%d", from) == os.date("%d", now) and "Heute" or "Morgen")
+    text(ass, x, y + ticks / 2, 4, 38, ACCENT, os.date("%d", from) == os.date("%d", now) and "Heute" or "Morgen")
     for i = 0, 3 do
-        text(ass, grid_x + (right - grid_x) * i / 4 + 16, y + ticks / 2, 4, 38, AMBER, hm(from + i * GRID / 4))
+        text(ass, grid_x + (right - grid_x) * i / 4 + 16, y + ticks / 2, 4, 38, ACCENT, hm(from + i * GRID / 4))
     end
     y = y + ticks
     local top, words = y, assdraw.ass_new()
@@ -439,13 +478,13 @@ local function draw_list(ass)
     for i = first, first + rows - 1 do
         local is_selected = i == selected
         if channels[i] then
-            if is_selected then box(ass, x - 10, y + 3, grid_x - x + 2, row_h - 6, BROWN, "00", 10) end
-            text(ass, x + em(60), y + row_h / 2, 6, 48, is_selected and AMBER or CREAM, tostring(i))
+            if is_selected then box(ass, x - 10, y + 3, grid_x - x + 2, row_h - 6, RAISED, "00", 10) end
+            text(ass, x + em(60), y + row_h / 2, 6, 48, is_selected and ACCENT or INK, tostring(i))
             logo(ass, channels[i], logo_x, y + (row_h - logo_h) / 2, logo_h)
             draw_programmes(ass, words, channels[i], grid_x, y, right - grid_x, row_h, from, is_selected, is_selected and chosen)
         else
-            box(ass, x - 10, y + 3, right - x + 10, row_h - 6, is_selected and AMBER or EARTH, "00", 10)
-            text(ass, grid_x + 16, y + row_h / 2, 4, 42, is_selected and DARK or CREAM, "Einstellungen")
+            box(ass, x - 10, y + 3, right - x + 10, row_h - 6, is_selected and ACCENT or CARD, "00", 10)
+            text(ass, grid_x + 16, y + row_h / 2, 4, 42, is_selected and BACK or INK, "Einstellungen")
         end
         y = y + row_h
     end
@@ -461,17 +500,17 @@ end
 local function draw_settings(ass)
     local w, row_h = 1240, 80
     local x, y = (view.w - w) / 2, 30
-    box(ass, x, y, w, 100 + #SETTINGS * row_h, DARK, "08", 28)
-    text(ass, x + 40, y + 46, 4, 56, AMBER, "Einstellungen")
-    text(ass, x + w - 40, y + 46, 6, 34, CREAM, "◀ ▶ ändern     Menü: fertig")
+    box(ass, x, y, w, 100 + #SETTINGS * row_h, BACK, "08", 28)
+    text(ass, x + 40, y + 46, 4, 56, ACCENT, "Einstellungen")
+    text(ass, x + w - 40, y + 46, 6, 34, INK, "◀ ▶ ändern     Menü: fertig")
     y = y + 84
     for i, item in ipairs(SETTINGS) do
-        local color = i == setting and DARK or CREAM
-        if i == setting then box(ass, x + 16, y + 3, w - 32, row_h - 6, AMBER, "00", 14) end
+        local color = i == setting and BACK or INK
+        if i == setting then box(ass, x + 16, y + 3, w - 32, row_h - 6, ACCENT, "00", 14) end
         text(ass, x + 40, y + row_h / 2, 4, 46, color, item.name)
         if item.key then
             local value = settings[item.key]
-            text(ass, x + w - 250, y + row_h / 2, 5, 46, color, value .. item.unit)
+            text(ass, x + w - 250, y + row_h / 2, 5, 46, color, item.unit and value .. item.unit or PALETTES[value][1])
             if value > item.min then text(ass, x + w - 440, y + row_h / 2, 5, 40, color, "◀") end
             if value < item.max then text(ass, x + w - 60, y + row_h / 2, 5, 40, color, "▶") end
         end
@@ -491,17 +530,53 @@ local function draw_volume(ass)
         value = "Maximum"
         hint = (windows_level or 100) >= 100 and "Lauter geht es nicht" or "Weiter drücken für noch lauter"
     end
-    box(ass, x, y, w, 85 + em(hint and 110 or 50), DARK, "18", 28)
-    text(ass, x + 40, y + 20 + em(25), 4, 46, CREAM, title)
-    text(ass, x + w - 40, y + 20 + em(25), 6, 46, windows_before and RED or CREAM, value)
+    box(ass, x, y, w, 85 + em(hint and 110 or 50), BACK, "18", 28)
+    text(ass, x + 40, y + 20 + em(25), 4, 46, INK, title)
+    text(ass, x + w - 40, y + 20 + em(25), 6, 46, windows_before and RED or INK, value)
     local bar_y, bar_w = y + 45 + em(50), w - 80
     if over then
-        bar(ass, x + 40, bar_y, bar_w * 0.65, 22, 1, AMBER)
+        bar(ass, x + 40, bar_y, bar_w * 0.65, 22, 1, ACCENT)
         bar(ass, x + 40 + bar_w * 0.67, bar_y, bar_w * 0.33, 22, windows_before and windows_level / 100 or 0, RED)
     else
-        bar(ass, x + 40, bar_y, bar_w, 22, volume / 100, AMBER)
+        bar(ass, x + 40, bar_y, bar_w, 22, volume / 100, ACCENT)
     end
-    if hint then text(ass, x + 40, bar_y + 15 + em(30), 4, 38, CREAM, hint) end
+    if hint then text(ass, x + 40, bar_y + 15 + em(30), 4, 38, INK, hint) end
+end
+
+-- Start screen. Its background and the loading dots come from the curtain below.
+local function draw_start(ass)
+    draw_logo(ass, view.w / 2, view.h * 0.3, 130)
+    text(ass, view.w / 2, view.h * 0.52, 5, 120, INK, TITLE)
+    if opts.name ~= "" then text(ass, view.w / 2, view.h * 0.65, 5, 70, ACCENT, "Hallo " .. opts.name .. "!") end
+end
+
+local function has_picture()
+    local video = mp.get_property_native("current-tracks/video")
+    return video and not video.albumart
+end
+
+local function minutes(seconds) return ("%d:%02d"):format(seconds / 60, seconds % 60) end
+
+-- Radio and podcasts have no picture: show what is playing instead.
+local function draw_sound(ass)
+    local channel = channels[current]
+    local w = math.min(1500, view.w - 240)
+    local x, y = (view.w - w) / 2, view.h * 0.22
+    backdrop(ass)
+    draw_logo(ass, x + 60, y + em(30), 60)
+    text(ass, x + 150, y + em(30), 4, 54, ACCENT, channel.group, x + w)
+    paragraph(ass, x, y + em(190), w, 1, 120, INK, channel.name)
+    local title = channel.group == "Podcast" and mp.get_property("media-title")
+        or mp.get_property("metadata/by-key/icy-title") or ""
+    paragraph(ass, x, y + em(330), w, 2, 60, INK, title)
+    local pos, length = mp.get_property_number("time-pos"), mp.get_property_number("duration")
+    if channel.group == "Podcast" and pos and length and length > 0 then
+        local from, to = minutes(pos), minutes(length)
+        local left, right = width_of(from, 40) + 24, width_of(to, 40) + 24
+        text(ass, x, y + em(510), 4, 40, INK, from)
+        text(ass, x + w, y + em(510), 6, 40, INK, to)
+        bar(ass, x + left, y + em(510) + 3, w - left - right, 18, pos / length, ACCENT)
+    end
 end
 
 local function draw()
@@ -517,11 +592,17 @@ local function draw()
             draw_list(ass)
         else
             set_picture()
+            local group = channels[current].group
             if not started then
-                backdrop(ass)
-                text(ass, view.w / 2, view.h * 0.4, 5, 170, CREAM, opts.name ~= "" and "Hallo " .. opts.name .. "!" or "Hallo!")
+                draw_start(ass)
+            elseif group and group ~= "Fotos" and not has_picture() then
+                draw_sound(ass)
             end
-            if banner_visible or screen == "settings" then draw_banner(ass) end
+            if banner_visible and (started or failed) or screen == "settings" then draw_banner(ass) end
+            if mp.get_property_bool("pause") then
+                box(ass, 60, 60, em(300), em(100), BACK, "18", 28)
+                text(ass, 60 + em(150), 60 + em(50), 5, 56, ACCENT, "Pause")
+            end
         end
         if volume_visible then draw_volume(ass) end
         if screen == "settings" then
@@ -540,7 +621,8 @@ local function draw()
         channel = current, screen = screen or "tv", selected = selected, banner = banner_visible, failed = failed,
         volume = mp.get_property_number("volume"), windows = windows_level or -1, over = windows_before ~= nil,
         size = settings.size, now = now and now.title or "", next = next and next.title or "",
-        chosen = chosen and chosen.title or "",
+        chosen = chosen and chosen.title or "", palette = PALETTES[settings.palette][1],
+        notice = notice or "", sound = started and not has_picture(),
     })
 end
 
@@ -553,20 +635,22 @@ local curtain_timer
 curtain_timer = mp.add_periodic_timer(1 / 30, function()
     darkness = math.max(0, math.min(1, darkness + (loading and 0.25 or -0.12)))
     local data, waited = "", mp.get_time() - loading_since
-    if darkness > 0 then
+    if not started then -- the background of the start screen
+        data = ("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\p1}m 0 0 l %d 0 %d %d 0 %d"):format(BACK, win_w, win_w, win_h, win_h)
+    elseif darkness > 0 then
         data = ("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%02X&\\p1}m 0 0 l %d 0 %d %d 0 %d"):format(
-            DARK, 255 - 245 * darkness, win_w, win_w, win_h, win_h)
+            BACK, 255 - 245 * darkness, win_w, win_w, win_h, win_h)
     end
     if loading and not failed and waited > 0.6 then
         for i = -1, 1 do
             local glow = 0.5 + 0.5 * math.sin(waited * 5 - i)
             data = data .. ("\n{\\an5\\pos(%d,%d)\\bord0\\shad0\\fs%d\\1c&H%s&\\1a&H%02X&}●"):format(
-                win_w / 2 + i * win_h / 14, win_h * 0.4, win_h / 14, AMBER, 220 - 220 * glow)
+                win_w / 2 + i * win_h / 14, win_h * (started and 0.4 or 0.82), win_h / 14, ACCENT, 220 - 220 * glow)
         end
     end
     curtain.res_x, curtain.res_y, curtain.data = win_w, win_h, data
     curtain:update()
-    if darkness == (loading and 1 or 0) and (failed or not loading) then curtain_timer:kill() end
+    if started and darkness == (loading and 1 or 0) and (failed or not loading) then curtain_timer:kill() end
 end, true)
 
 local function set_loading(on)
@@ -715,17 +799,103 @@ local function save_state()
     save(opts.state, channels[current].name .. "\n" .. mp.get_property("volume") .. "\n")
 end
 
+-- Nothing to play, and why. The watchdog below tries again.
+local function fail(message)
+    notice, failed, banner_visible = message, true, true
+    banner_timer:kill()
+    mp.commandv("stop")
+    draw()
+end
+
+local function play_list(lines, start)
+    local file = opts.temp .. "/zapping-tv-list.m3u"
+    save(file, table.concat(lines, "\n") .. "\n")
+    mp.set_property("playlist-start", start or 0)
+    mp.commandv("loadfile", file)
+end
+
+local function find_photos(dir, list)
+    for _, name in ipairs(utils.readdir(dir, "files") or {}) do
+        if IMAGES[(name:match("%.(%w+)$") or ""):lower()] then list[#list + 1] = dir .. "/" .. name end
+    end
+    for _, name in ipairs(utils.readdir(dir, "dirs") or {}) do find_photos(dir .. "/" .. name, list) end
+    return list
+end
+
+-- All pictures of the folder and its subfolders, in a new random order every time
+local function load_photos()
+    local list = find_photos(path(PHOTOS), {})
+    if #list == 0 then return fail("Noch keine Fotos im Ordner " .. PHOTOS:gsub("^~/", "")) end
+    for i = #list, 2, -1 do
+        local j = math.random(i)
+        list[i], list[j] = list[j], list[i]
+    end
+    play_list(list)
+end
+
+-- Where she stopped listening: feed address -> {episode, time, saved}
+local positions = {}
+do
+    local f = io.open(path(opts.positions))
+    local saved = f and utils.parse_json(f:read("*a"))
+    if f then f:close() end
+    if type(saved) == "table" then positions = saved end
+end
+
+local function save_position()
+    local channel, pos = channels[current], mp.get_property_number("time-pos")
+    if channel.group ~= "Podcast" or not pos or pos < 1 then return end
+    positions[channel.url] = {episode = mp.get_property("path"), time = pos, saved = os.time()}
+    save(opts.positions, utils.format_json(positions))
+end
+
+local function plain(str)
+    str = str:gsub("^%s*<!%[CDATA%[(.-)%]%]>%s*$", "%1"):gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"')
+    return (str:gsub("&#39;", "'"):gsub("&apos;", "'"):gsub("&amp;", "&"):gsub("%s+", " "))
+end
+
+-- A podcast address is a feed: the newest episodes become a playlist, newest first.
+local function load_podcast(channel)
+    mp.commandv("stop")
+    download(channel.url, function(feed)
+        if channels[current] ~= channel then return end
+        local lines, start, last = {"#EXTM3U"}, 0, positions[channel.url]
+        for item in (feed or ""):gmatch("<item[%s>].-</item>") do
+            local url = plain(item:match("<enclosure[^>]-%surl=[\"']([^\"']+)") or "")
+            if url:find("^https?://") and #lines <= 2 * EPISODES then
+                if last and last.episode == url and (#lines == 1 or os.time() - last.saved < RESUME_HOURS * 3600) then
+                    start, channel.resume = (#lines - 1) / 2, last
+                end
+                lines[#lines + 1] = "#EXTINF:-1," .. plain(item:match("<title>(.-)</title>") or "")
+                lines[#lines + 1] = url
+            end
+        end
+        if #lines == 1 then
+            failed, banner_visible = true, true
+            return draw()
+        end
+        play_list(lines, start)
+    end)
+end
+
 local function load_stream()
-    last_pos, stalled = nil, 0
+    local channel = channels[current]
+    last_pos, stalled, notice, channel.resume = nil, 0, nil, nil
     banner_visible = true
     banner_timer:kill()
     set_loading(true)
+    -- Photos and episodes follow each other and start over at the end.
+    mp.set_property("loop-playlist", (channel.group == "Fotos" or channel.group == "Podcast") and "inf" or "no")
+    mp.set_property_bool("pause", false)
     draw()
-    mp.commandv("loadfile", channels[current].fast or channels[current].url)
+    if channel.group == "Fotos" then return load_photos() end
+    if channel.group == "Podcast" then return load_podcast(channel) end
+    mp.commandv("loadfile", channel.fast or channel.url)
 end
 
 local function play(index)
     if index == current then return end
+    save_position()
     previous, current, failed = current, index, false
     save_state()
     load_stream()
@@ -848,9 +1018,16 @@ end
 mp.add_key_binding(nil, "menu", function()
     if screen then show(nil) else open_list() end
 end)
+-- Play/Pause: photos and podcasts stop and go on, everywhere else it is the last channel.
 mp.add_key_binding(nil, "last", function()
     show(nil)
-    if previous then play(previous) end
+    local group = channels[current].group
+    if group == "Fotos" or group == "Podcast" then
+        mp.set_property_bool("pause", not mp.get_property_bool("pause"))
+        save_position()
+    elseif previous then
+        play(previous)
+    end
 end)
 mp.add_key_binding(nil, "ok", function()
     if not screen then
@@ -874,11 +1051,18 @@ mp.register_event("playback-restart", function()
     banner_timer.timeout = settings.banner
     banner_timer:resume()
     draw()
-    if not channels[current].fast then prepare(current, function() end) end
+    local channel = channels[current]
+    if channel.resume and channel.resume.episode == mp.get_property("path") then
+        mp.commandv("seek", channel.resume.time, "absolute")
+    end
+    channel.resume = nil
+    if not channel.fast then prepare(current, function() end) end
 end)
 
 -- Live TV never ends, so any end that we did not cause is a fault. The watchdog below reconnects.
 mp.register_event("end-file", function(event)
+    local group = channels[current].group
+    if group == "Fotos" or group == "Podcast" then return end -- the next one follows by itself
     if event.reason == "error" or event.reason == "eof" then
         if channels[current].fast then -- outdated, so try the original address right away
             channels[current].fast = nil
@@ -898,6 +1082,9 @@ mp.add_periodic_timer(1, function()
         last_pos, stalled = pos, 0
         return
     end
+    -- A photo stands still, and so does a paused podcast.
+    local group = channels[current].group
+    if not failed and (group == "Fotos" or group == "Podcast" and mp.get_property_bool("pause")) then return end
     stalled = stalled + 1
     if stalled >= PATIENCE then
         failed = true
@@ -907,6 +1094,8 @@ mp.add_periodic_timer(1, function()
 end)
 
 mp.observe_property("osd-dimensions", "native", draw)
+mp.observe_property("pause", "bool", draw)
+mp.observe_property("metadata", "native", draw) -- radio: the title of what is playing
 
 -- Start --------------------------------------------------------------------------------------
 
@@ -927,10 +1116,17 @@ if f then
         if channel.name == name then start = i end
     end
 end
-play(start)
+math.randomseed(os.time())
+current = start
+curtain_timer:resume()
+-- The start screen stays for a moment, then the last channel comes on.
+mp.add_timeout(opts.splash, function()
+    if not loading then load_stream() end
+end)
 prepare_all()
 refresh_guide()
 mp.add_periodic_timer(10, function()
     refresh_guide()
-    if screen == "list" then draw() end -- the clock moves on
+    save_position()
+    if screen == "list" or channels[current].group then draw() end -- the clock and the podcast bar move on
 end)

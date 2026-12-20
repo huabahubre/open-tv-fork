@@ -29,6 +29,19 @@ The open-tv code stays untouched and unused.
         Check: `tv/test/run.ps1`, screenshots with the smallest and largest sizes.
 13. [x] Louder at 100: the third press raises the Windows volume, shown as "over maximum".
         Quieter takes that back first. Check: `tv/test/run.ps1` with a fake Windows volume.
+14. [x] Colours: a modern dark look, and a "Farben" line in the settings with several palettes.
+        Check: `tv/test/run.ps1`, pictures of every palette next to the old look.
+15. [x] Name and logo: "Zappknopf" (one place: `title=` in `tv/mpv.conf`), a round button with a Z,
+        start screen with logo, greeting and loading dots. Check: picture of the start screen.
+16. [x] Photo channel: all pictures of one folder (with subfolders) as an endless random slideshow.
+        Check: `tv/test/run.ps1` with test pictures, and with an empty folder.
+17. [x] Radio and podcast channels: radio streams, and podcast feeds that play the newest episodes and remember
+        where she stopped. Play/Pause pauses there. Check: `tv/test/run.ps1` with a local feed.
+18. [x] 100 to 150 channels, only streams the broadcasters publish themselves, in the usual German order.
+        Check: `tv/check-channels.ps1` plays every one.
+19. [x] `tv/Install.cmd`: one file from GitHub that installs mpv and the TV on any Windows PC.
+        Check: install into a temp folder.
+20. [x] `tv/Anleitung.pdf`: one printable A4 page in German with a drawing of the remote. Check: look at the PDF.
 
 ## Keys (all in `tv/input.conf`)
 | Remote | Key | Action |
@@ -37,7 +50,7 @@ The open-tv code stays untouched and unused.
 | up / down (+ / -) | `UP`, `DOWN` | volume; in the overview: up / down |
 | center | `ENTER` | open overview / watch the selected channel |
 | Menu | `BS` | open / close overview, never exits |
-| Play/Pause | `F9` | last channel |
+| Play/Pause | `F9` | last channel; on photos and podcasts: pause |
 | keyboard only | `ESC` | exit |
 
 ## Open
@@ -45,4 +58,7 @@ The open-tv code stays untouched and unused.
 - Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo).
 - Media PC assumed to run Windows.
 - Not testable yet: Flirc and the Apple Remote itself.
+- Not tested: `Install.cmd` on a PC without mpv (the winget step) and the download from `main` (works once merged).
+- Podcasts play the newest episode and continue to older ones. Choosing an episode by hand: later, if she misses it.
+- Radio and podcast screen stands still. Burn-in protection: later, if the TV needs it.
 - Later: what Play/Pause (`F9`) should do, maybe "repair the sound". Needs to know how the sound breaks on that PC.
