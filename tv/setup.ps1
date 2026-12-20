@@ -1,9 +1,10 @@
-# Run once on the media PC (and again after changing channels.m3u, for new logos).
-# Saves her name, prepares the channel logos, and creates two shortcuts:
+# Run once on the media PC (and again after changing channels.m3u, for new logos). Install.cmd runs it too.
+# Saves her name, creates the photo folder, prepares the channel logos, and creates two shortcuts:
 # autostart with Windows, and Ctrl+Alt+T from anywhere.
 #   .\setup.ps1 -Name "Oma"
 param(
     [string]$Name,
+    [string]$Pictures = [Environment]::GetFolderPath('MyPictures'),
     [string]$Mpv = 'C:\Program Files\MPV Player\mpv.exe',
     [string]$Startup = [Environment]::GetFolderPath('Startup'),
     [string]$Desktop = [Environment]::GetFolderPath('Desktop')
@@ -12,11 +13,19 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 if (-not (Test-Path $Mpv)) { throw "mpv not found at $Mpv. Install it with: winget install shinchiro.mpv" }
 
-if ($Name) {
-    New-Item -ItemType Directory -Force "$PSScriptRoot\script-opts" | Out-Null
-    # No BOM: mpv would read it as part of the first option.
-    [IO.File]::WriteAllText("$PSScriptRoot\script-opts\tv.conf", "name=$Name`n")
-}
+# The name of the program is the window title in mpv.conf.
+$title = ((Get-Content "$PSScriptRoot\mpv.conf") -match '^title=')[0].Substring(6)
+
+# Keep what is already in tv.conf, set her name and the folder of the photo channel.
+$conf = "$PSScriptRoot\script-opts\tv.conf"
+$photos = Join-Path $Pictures $title
+New-Item -ItemType Directory -Force "$PSScriptRoot\script-opts", $photos | Out-Null
+$lines = @(if (Test-Path $conf) { Get-Content $conf -Encoding UTF8 | Where-Object { $_ -notmatch '^photos=' -and -not ($Name -and $_ -match '^name=') } })
+if ($Name) { $lines += "name=$Name" }
+$lines += "photos=$photos"
+# No BOM: mpv would read it as part of the first option.
+[IO.File]::WriteAllText($conf, ($lines -join "`n") + "`n")
+"Photos go into $photos"
 
 # mpv draws raw premultiplied BGRA, so fit each logo into a transparent 320x180 canvas (size known to tv.lua).
 function Convert-Logo([string]$Source, [string]$Target) {
@@ -55,18 +64,20 @@ foreach ($line in Get-Content "$PSScriptRoot\channels.m3u" -Encoding UTF8) {
         # The TV works without it and just shows the name.
         Write-Warning "No logo for $id, run setup again later. $($_.Exception.Message)"
     }
-    Start-Sleep -Seconds 3 # Wikimedia blocks faster downloads
+    if ($url -like '*wikimedia*') { Start-Sleep -Seconds 3 } # Wikimedia blocks faster downloads
 }
 Remove-Item $download -ErrorAction SilentlyContinue
 
 $shell = New-Object -ComObject WScript.Shell
 foreach ($folder in $Startup, $Desktop) {
-    $shortcut = $shell.CreateShortcut("$folder\Fernsehen.lnk")
+    Remove-Item "$folder\Fernsehen.lnk" -ErrorAction SilentlyContinue # its name before it had one
+    $shortcut = $shell.CreateShortcut("$folder\$title.lnk")
     $shortcut.TargetPath = $Mpv
     $shortcut.Arguments = "`"--config-dir=$PSScriptRoot`""
     $shortcut.WorkingDirectory = $PSScriptRoot
+    $shortcut.IconLocation = "$PSScriptRoot\logo.ico"
     # Windows only honours shortcut keys on the desktop and in the start menu.
     if ($folder -eq $Desktop) { $shortcut.Hotkey = 'Ctrl+Alt+T' }
     $shortcut.Save()
-    "Shortcut $folder\Fernsehen.lnk"
+    "Shortcut $folder\$title.lnk"
 }
