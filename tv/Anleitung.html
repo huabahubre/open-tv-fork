@@ -4,7 +4,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Zappknopf: Anleitung</title>
+<title>Zap: Anleitung</title>
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
@@ -15,88 +15,55 @@ header svg { width: 26mm; height: 26mm; }
 h1 { font-size: 15mm; line-height: 1; }
 header p { font-size: 6mm; color: #5BB8FF; margin-top: 2mm; }
 main { padding: 6mm 10mm 0; }
-main svg { width: 190mm; height: 157mm; display: block; }
-.big { font-size: 7.4px; font-weight: 700; fill: #0E1116; }
+main svg { width: 190mm; height: 150mm; display: block; }
+.big { font-size: 6.4px; font-weight: 700; fill: #0E1116; }
 .small { font-size: 4.3px; fill: #46505F; }
 .line { stroke: #1F7FD6; stroke-width: 0.7; fill: none; }
 .dot { fill: #1F7FD6; }
-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; padding: 9mm 12mm 0; }
-footer div { background: #EEF5FC; border-radius: 4mm; padding: 6mm; min-height: 62mm; border-top: 1.6mm solid #5BB8FF; }
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding: 4mm 12mm 0; }
+footer div { background: #EEF5FC; border-radius: 4mm; padding: 5mm 6mm; min-height: 30mm; border-top: 1.6mm solid #5BB8FF; }
 h2 { font-size: 6.6mm; margin-bottom: 3mm; }
-footer p { font-size: 4.9mm; line-height: 1.4; }
+footer p { font-size: 4.3mm; line-height: 1.4; }
 </style>
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#5BB8FF"/><circle cx="50" cy="50" r="42" fill="#0E1116"/>
-    <circle cx="50" cy="50" r="38" fill="#5BB8FF"/>
-    <text x="50" y="67" text-anchor="middle" font-size="48" font-weight="700" fill="#0E1116">Z</text></svg>
-  <div><h1>Zappknopf</h1><p>Fernsehen mit sieben Knöpfen</p></div>
+  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#5BB8FF"/><rect x="38" y="14" width="24" height="72" rx="12" fill="#0E1116"/><circle cx="50" cy="32" r="8.5" fill="none" stroke="#F3F5F8" stroke-width="5"/><circle cx="45" cy="52" r="3.5" fill="#F3F5F8"/><circle cx="55" cy="52" r="3.5" fill="#F3F5F8"/></svg>
+  <div><h1>Zap</h1><p>Fernsehen mit sieben Knöpfen</p></div>
 </header>
 <main>
-<svg viewBox="0 0 190 157">
-  <defs>
-    <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#C9CDD3"/><stop offset=".5" stop-color="#EEF0F3"/>
-      <stop offset="1" stop-color="#BFC4CB"/></linearGradient>
-  </defs>
-  <!-- The remote -->
-  <rect x="74" y="4" width="42" height="150" rx="21" fill="url(#metal)" stroke="#9AA0A8" stroke-width=".6"/>
-  <circle cx="95" cy="32" r="17" fill="#17191D"/>
-  <circle cx="95" cy="32" r="7" fill="url(#metal)"/>
-  <g fill="#F3F5F8"><circle cx="95" cy="20" r="1.1"/><circle cx="95" cy="44" r="1.1"/><circle cx="83" cy="32" r="1.1"/>
-    <circle cx="107" cy="32" r="1.1"/></g>
-  <circle cx="85.5" cy="66" r="7.5" fill="#17191D"/>
-  <text x="85.5" y="67.3" text-anchor="middle" font-size="3.4" font-weight="700" fill="#F3F5F8">MENU</text>
-  <circle cx="104.5" cy="66" r="7.5" fill="#17191D"/>
-  <g fill="#F3F5F8"><path d="M100.6 63.4 L104.4 66 L100.6 68.6 Z"/><rect x="105.6" y="63.4" width="1.1" height="5.2"/>
-    <rect x="107.6" y="63.4" width="1.1" height="5.2"/></g>
+<svg viewBox="0 0 190 150">
+  <!-- The remote: fernbedienung.png is the photo with a shadow, 60 px of white around it. It is not in the repo: put your own picture there to rebuild the PDF -->
+  <image href="fernbedienung.png" x="36.2" y="-4.6" width="117.8" height="152.5"/>
 
-  <!-- Left side -->
-  <path class="line" d="M95 32 L66 12 H60"/><circle class="dot" cx="95" cy="32" r="1.6"/>
-  <text class="big" x="58" y="11" text-anchor="end">Mitte: Übersicht</text>
-  <text class="small" x="58" y="17" text-anchor="end">Alle Sender sehen.</text>
-  <text class="small" x="58" y="22.4" text-anchor="end">Noch einmal: auswählen.</text>
+  <path class="line" d="M94.9 32.4 L70 12 H64"/><circle class="dot" cx="94.9" cy="32.4" r="1.6"/>
+  <text class="big" x="62" y="11" text-anchor="end">Alle Sender</text>
 
-  <path class="line" d="M83 32 L66 42 H60"/><circle class="dot" cx="83" cy="32" r="1.6"/>
-  <text class="big" x="58" y="43" text-anchor="end">Links: zurück</text>
-  <text class="small" x="58" y="49" text-anchor="end">Der Sender davor.</text>
+  <path class="line" d="M81.6 32.4 L70 42 H64"/><circle class="dot" cx="81.6" cy="32.4" r="1.6"/>
+  <text class="big" x="62" y="43" text-anchor="end">Sender zurück</text>
 
-  <path class="line" d="M78 66 H60"/><circle class="dot" cx="78" cy="66" r="1.6"/>
-  <text class="big" x="58" y="67" text-anchor="end">MENU</text>
-  <text class="small" x="58" y="73" text-anchor="end">Übersicht auf und zu.</text>
-  <text class="small" x="58" y="78.4" text-anchor="end">Hier geht nichts kaputt.</text>
+  <path class="line" d="M79.7 57.7 L70 66 H64"/><circle class="dot" cx="79.7" cy="57.7" r="1.6"/>
+  <text class="big" x="62" y="67" text-anchor="end">Schließen</text>
 
-  <!-- Right side -->
-  <path class="line" d="M95 20 L124 8 H130"/><circle class="dot" cx="95" cy="20" r="1.6"/>
-  <text class="big" x="132" y="9" text-anchor="start">Oben: lauter</text>
+  <path class="line" d="M94.9 18.9 L120 8 H126"/><circle class="dot" cx="94.9" cy="18.9" r="1.6"/>
+  <text class="big" x="128" y="9" text-anchor="start">Lauter</text>
 
-  <path class="line" d="M107 32 L124 26 H130"/><circle class="dot" cx="107" cy="32" r="1.6"/>
-  <text class="big" x="132" y="27" text-anchor="start">Rechts: weiter</text>
-  <text class="small" x="132" y="33" text-anchor="start">Der nächste Sender.</text>
+  <path class="line" d="M108.1 32.4 L120 26 H126"/><circle class="dot" cx="108.1" cy="32.4" r="1.6"/>
+  <text class="big" x="128" y="27" text-anchor="start">Sender weiter</text>
 
-  <path class="line" d="M95 44 L124 47 H130"/><circle class="dot" cx="95" cy="44" r="1.6"/>
-  <text class="big" x="132" y="48" text-anchor="start">Unten: leiser</text>
+  <path class="line" d="M94.9 46.1 L120 46 H126"/><circle class="dot" cx="94.9" cy="46.1" r="1.6"/>
+  <text class="big" x="128" y="47" text-anchor="start">Leiser</text>
 
-  <path class="line" d="M112 66 H130"/><circle class="dot" cx="112" cy="66" r="1.6"/>
-  <text class="big" x="132" y="67" text-anchor="start">Start / Pause</text>
-  <text class="small" x="132" y="73" text-anchor="start">Zurück zum Sender davor.</text>
-  <text class="small" x="132" y="78.4" text-anchor="start">Bei Fotos und Podcasts: Pause.</text>
-
-  <!-- In the overview -->
-  <rect x="2" y="98" width="62" height="50" rx="4" fill="#0E1116"/>
-  <text x="8" y="108" font-size="5.2" font-weight="700" fill="#5BB8FF">In der Übersicht</text>
-  <g font-size="4.1" fill="#F3F5F8"><text x="8" y="117">Oben / Unten: Sender</text><text x="8" y="124">Rechts: was kommt später</text>
-    <text x="8" y="131">Mitte: diesen Sender sehen</text><text x="8" y="138">MENU: zurück zum Bild</text></g>
-  <rect x="126" y="98" width="62" height="50" rx="4" fill="#0E1116"/>
-  <text x="132" y="108" font-size="5.2" font-weight="700" fill="#5BB8FF">Was es alles gibt</text>
-  <g font-size="4.1" fill="#F3F5F8"><text x="132" y="117">Fernsehen: ganz oben</text><text x="132" y="124">Fotos: nach dem Fernsehen</text>
-    <text x="132" y="131">Radio und Podcasts: danach</text><text x="132" y="138">Einstellungen: letzte Zeile</text></g>
+  <path class="line" d="M110.3 57.7 L120 66 H126"/><circle class="dot" cx="110.3" cy="57.7" r="1.6"/>
+  <text class="big" x="128" y="67" text-anchor="start">Pause</text>
+  <text class="small" x="128" y="73" text-anchor="start">oder: letzter Sender</text>
 </svg>
 </main>
 <footer>
-  <div><h2>Einschalten</h2><p>Fernseher an, der Zappknopf startet von selbst. Er zeigt den Sender vom letzten Mal.</p></div>
-  <div><h2>Kein Bild?</h2><p>Kurz warten. Der Zappknopf verbindet sich von selbst neu. Sonst einmal weiter und zurück.</p></div>
-  <div><h2>Zu leise?</h2><p>Mehrmals auf „lauter“ drücken. Nach dem dritten Mal wird es noch lauter.</p></div>
+  <div><h2>Einschalten</h2><p>Fernseher einschalten. Das Programm startet von selbst mit dem Sender von zuletzt.</p></div>
+  <div><h2>Kein Bild?</h2><p>Ein paar Sekunden warten, der Sender wird neu geladen. Hilft das nicht: einen Sender weiter und wieder zurück.</p></div>
+  <div><h2>Zu leise?</h2><p>Mehrmals „Lauter“ drücken. Ist der Balken voll, einfach weiter drücken: dann wird es noch lauter.</p></div>
+  <div><h2>Verlaufen?</h2><p>Mehrmals „Schließen“ (MENU) drücken. Das führt immer zurück zum Fernsehen. Kaputt machen kann man nichts.</p></div>
 </footer>
 </body>
 </html>
