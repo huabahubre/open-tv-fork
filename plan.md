@@ -57,8 +57,43 @@ The open-tv code stays untouched and unused.
 - Final channel order, including her regional channel.
 - Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo).
 - Media PC assumed to run Windows.
-- Not testable yet: Flirc and the Apple Remote itself.
+- Flirc and the Apple Remote: not working yet, see "Where we stopped".
 - Not tested: `Install.cmd` on a PC without mpv (the winget step) and the download from `main` (works once merged).
 - Podcasts play the newest episode and continue to older ones. Choosing an episode by hand: later, if she misses it.
 - Radio and podcast screen stands still. Burn-in protection: later, if the TV needs it.
 - Later: what Play/Pause (`F9`) should do, maybe "repair the sound". Needs to know how the sound breaks on that PC.
+
+## Where we stopped (2026-12-21)
+Everything is on the branch `feature/zapping-tv`, draft PR 1 into `main`. The program works with the keyboard.
+
+### Continue on another PC
+1. `git clone https://github.com/huabahubre/open-tv-fork`, then `git switch feature/zapping-tv`.
+2. Install mpv (`winget install --id shinchiro.mpv --version 0.42.0 --exact`), then run `tv/setup.ps1 -Name "<name>"`.
+   It makes the desktop shortcut, `Ctrl+Alt+T` and `tv/script-opts/tv.conf` with the name for the greeting.
+   It also adds the program to Windows autostart. On a work PC, delete that shortcut from the Startup folder
+   (`shell:startup`), or skip setup and start it with `mpv.exe "--config-dir=<repo>\tv"`.
+3. Checks: `tv/test/run.ps1` and `tv/test/install.ps1`, both must end with 0 failed.
+
+Not in the repo, copy by hand if needed:
+- `tv/fernbedienung.png`, the photo of the remote. Only needed to rebuild the instruction pages.
+- `tv/script-opts/`, `tv/settings.json`, `tv/last-channel.txt`, `tv/podcasts.json`: personal, made again on first start.
+
+### Flirc and the Apple Remote (open)
+- The stick (Flirc 2.0, firmware 4.10.7) is seen by Windows as a keyboard. The remote sends a clean signal.
+- Problem: the stick saved a different code each time the same button was recorded, so no press is recognised
+  afterwards. Its log (`flirc_util.exe device_log -i -p`, Flirc window closed) showed constant short infrared
+  flicker with no button pressed. Something near the stick disturbs it: a screen, a lamp or sunlight.
+- The stick still holds 20 useless buttons, one of them saved as Escape. Escape exits the program, so it must go.
+- Next:
+  1. Put the stick away from screens and lamps (USB extension cable) and check with the log that it is quiet.
+  2. Flirc: File, Clear Configuration. Then Controllers, Full Keyboard, and record: the four arrows, center = Enter,
+     MENU = Backspace, Play/Pause = F9.
+  3. Each button must light up its key in Flirc, then test all seven in the program.
+- The buttons are stored on the stick, so it can be trained on any PC and moved to the media PC.
+
+### Still to do
+- Review of the branch, then mark PR 1 ready. After the merge into `main`, `tv/Install.cmd` downloads the new version.
+- Media PC: run `Install.cmd`, check autostart, `Ctrl+Alt+T`, fullscreen, and that sleep mode and update pop-ups
+  stay out of the picture.
+- Print sizes of the instruction page: `python tv/druck/build.py` rebuilds all of `tv/druck/`.
+- Run `tv/check-channels.ps1` every few months, streams die over time.
