@@ -37,6 +37,33 @@ local PATIENCE = 20       -- seconds without a moving picture before reconnectin
 local RETRY = 3           -- seconds until a retry after the stream reported an error
 local EPISODES = 30       -- how many of the newest episodes of a podcast are lined up
 local RESUME_HOURS = 20   -- a podcast continues where she stopped, unless that is long ago and there is a new episode
+-- One of these stands on the start screen, and under the dots when a channel takes its time.
+local LINES = {
+    "Gleich geht's los.",
+    "Füße hoch!",
+    "Kaffee schon fertig?",
+    "Wir kurbeln noch.",
+    "Bitte nicht schütteln.",
+    "Zapp, zapp, hurra!",
+    "Viel Spaß beim Zappen!",
+    "Psst, gleich kommt was Schönes.",
+    "Drei Punkte, null Stress.",
+    "Das Bild wird noch schnell gebügelt.",
+    "Erst die Kekse holen, dann fernsehen.",
+    "Früher musste man dafür aufstehen.",
+    "Die Mainzelmännchen sind schon unterwegs.",
+    "Das Sandmännchen streut schon mal Sand.",
+    "Heute garantiert ohne Werbung. Na ja, fast.",
+    "Einen Moment, die Sender werden noch geföhnt.",
+    "Noch schnell die Antenne gerade biegen ...",
+    "Die Nachrichtensprecher ziehen sich gerade um.",
+    "Der Kommissar sucht noch seinen Mantel.",
+    "Die Fernbedienung lag wieder unter dem Kissen, oder?",
+    "Der Fernseher wärmt sich auf, wie früher die Röhre.",
+    "Hier könnte deine Lieblingssendung laufen. Gleich.",
+    "Wir fragen kurz beim Intendanten nach, ob du schauen darfst.",
+    "Das Programm wird frisch gekocht. Nur noch ein paar Sekunden.",
+}
 local IMAGES = {jpg = true, jpeg = true, png = true, webp = true, bmp = true, gif = true}
 
 -- Name, then background, card, raised card, text, accent as RRGGBB. The first one is the default.
@@ -634,6 +661,7 @@ end
 local curtain = mp.create_osd_overlay("ass-events")
 curtain.z = -1 -- behind the banner
 local loading, loading_since, darkness = false, 0, 0
+local line
 
 local curtain_timer
 curtain_timer = mp.add_periodic_timer(1 / 30, function()
@@ -645,7 +673,13 @@ curtain_timer = mp.add_periodic_timer(1 / 30, function()
         data = ("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%02X&\\p1}m 0 0 l %d 0 %d %d 0 %d"):format(
             BACK, 255 - 245 * darkness, win_w, win_w, win_h, win_h)
     end
-    if loading and not failed and waited > 0.6 then
+    local dots = loading and not failed and waited > 0.6
+    if not started or dots then
+        line = line or LINES[math.random(#LINES)]
+        data = data .. ("\n{\\an5\\pos(%d,%d)\\bord0\\shad0\\fnSegoe UI\\fs%d\\1c&H%s&\\1a&H28&}%s"):format(
+            win_w / 2, win_h * (started and 0.5 or 0.92), win_h / 24, INK, line)
+    end
+    if dots then
         for i = -1, 1 do
             local glow = 0.5 + 0.5 * math.sin(waited * 5 - i)
             data = data .. ("\n{\\an5\\pos(%d,%d)\\bord0\\shad0\\fs%d\\1c&H%s&\\1a&H%02X&}●"):format(
@@ -658,7 +692,10 @@ curtain_timer = mp.add_periodic_timer(1 / 30, function()
 end, true)
 
 local function set_loading(on)
-    if on and not loading then loading_since = mp.get_time() end
+    if on and not loading then
+        loading_since = mp.get_time()
+        if started then line = nil end -- a new line for each wait
+    end
     loading = on
     curtain_timer:resume()
 end
@@ -1120,7 +1157,7 @@ if f then
         if channel.name == name then start = i end
     end
 end
-math.randomseed(os.time())
+math.randomseed(os.time() % 1000003 * 7919 % 1000003) -- spread out: seeds close together give the same first numbers
 current = start
 curtain_timer:resume()
 -- The start screen stays for a moment, then the last channel comes on.

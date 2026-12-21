@@ -1,7 +1,7 @@
 # Run once on the media PC (and again after changing channels.m3u, for new logos). Install.cmd runs it too.
 # Saves her name, creates the photo folder, prepares the channel logos, and creates two shortcuts:
 # autostart with Windows, and Ctrl+Alt+T from anywhere.
-#   .\setup.ps1 -Name "Oma"
+#   .\setup.ps1 -Name "Mama"
 param(
     [string]$Name,
     [string]$Pictures = [Environment]::GetFolderPath('MyPictures'),
