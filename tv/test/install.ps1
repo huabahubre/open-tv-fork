@@ -17,6 +17,7 @@ Check 'program copied' (Test-Path "$dir\app\scripts\tv.lua")
 Check 'photo folder created' (Test-Path "$dir\pictures\Zap")
 Check 'photo folder saved' ((Get-Content "$dir\app\script-opts\tv.conf") -contains "photos=$dir\pictures\Zap")
 Check 'shortcut with the name of the program' (Test-Path "$dir\links\Zap.lnk")
+Check 'start button starts with Windows' (Test-Path "$dir\links\Zap Taste.lnk")
 Check 'logos prepared' ((Get-ChildItem "$dir\app\logos\*.bgra").Count -gt 5)
 
 Add-Content "$dir\app\script-opts\tv.conf" 'name=Test'

@@ -315,12 +315,13 @@ local function draw_logo(ass, x, y, r)
     dot(0.1, 0.04, 0.07, INK)
 end
 
--- White card with the logo on it. Without a logo: the channel's name, or the round button where the name is next to it.
-local function logo(ass, channel, x, y, h, button)
+-- White card with the logo on it. Without a logo: the channel's name, or nothing where the name is next to it.
+-- The program's own logo is only on the start screen.
+local function logo(ass, channel, x, y, h, named)
     local w, pad = h * LOGO_W / LOGO_H, h * 0.08
     local file = channel.id and path(opts.logos .. "/" .. channel.id .. ".bgra")
     local f = file and io.open(file, "rb")
-    if not f and button then return draw_logo(ass, x + w / 2, y + h / 2, h * 0.45) end
+    if not f and named then return end
     if not f then return text(ass, x, y + h / 2, 4, 34, INK, channel.name, x + w) end
     f:close()
     box(ass, x, y, w, h, WHITE, "00", 12)
@@ -594,8 +595,7 @@ local function draw_sound(ass)
     local w = math.min(1500, view.w - 240)
     local x, y = (view.w - w) / 2, view.h * 0.22
     backdrop(ass)
-    draw_logo(ass, x + 60, y + em(30), 60)
-    text(ass, x + 150, y + em(30), 4, 54, ACCENT, channel.group, x + w)
+    text(ass, x, y + em(30), 4, 54, ACCENT, channel.group, x + w)
     paragraph(ass, x, y + em(190), w, 1, 120, INK, channel.name)
     local title = channel.group == "Podcast" and mp.get_property("media-title")
         or mp.get_property("metadata/by-key/icy-title") or ""
@@ -673,7 +673,8 @@ curtain_timer = mp.add_periodic_timer(1 / 30, function()
         data = ("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%02X&\\p1}m 0 0 l %d 0 %d %d 0 %d"):format(
             BACK, 255 - 245 * darkness, win_w, win_w, win_h, win_h)
     end
-    local dots = loading and not failed and waited > 0.6
+    -- The start screen always has them, also while it waits for its minimum time.
+    local dots = not failed and (not started or loading and waited > 0.6)
     if not started or dots then
         line = line or LINES[math.random(#LINES)]
         data = data .. ("\n{\\an5\\pos(%d,%d)\\bord0\\shad0\\fnSegoe UI\\fs%d\\1c&H%s&\\1a&H28&}%s"):format(

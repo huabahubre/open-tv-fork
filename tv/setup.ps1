@@ -1,13 +1,17 @@
 # Run once on the media PC (and again after changing channels.m3u, for new logos). Install.cmd runs it too.
-# Saves her name, creates the photo folder, prepares the channel logos, and creates two shortcuts:
-# autostart with Windows, and Ctrl+Alt+T from anywhere.
+# Saves her name, creates the photo folder, prepares the channel logos, and creates the shortcuts:
+# autostart with Windows, Ctrl+Alt+T from anywhere, and the start button (Play/Pause on the remote).
 #   .\setup.ps1 -Name "Mama"
 param(
     [string]$Name,
     [string]$Pictures = [Environment]::GetFolderPath('MyPictures'),
     [string]$Mpv = 'C:\Program Files\MPV Player\mpv.exe',
     [string]$Startup = [Environment]::GetFolderPath('Startup'),
-    [string]$Desktop = [Environment]::GetFolderPath('Desktop')
+    [string]$Desktop = [Environment]::GetFolderPath('Desktop'),
+    # The key Flirc sends for Play/Pause: a combination nobody types, so it never gets in anyone's way.
+    [string]$Key = 'Ctrl+Alt+Shift+F12',
+    # Do not start the start button now, only with the next Windows start (for the tests).
+    [switch]$NoStart
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -80,4 +84,22 @@ foreach ($folder in $Startup, $Desktop) {
     if ($folder -eq $Desktop) { $shortcut.Hotkey = 'Ctrl+Alt+T' }
     $shortcut.Save()
     "Shortcut $folder\$title.lnk"
+}
+
+# The start button: taste.ps1 waits hidden for $Key (Play/Pause on the remote) and starts the TV.
+$powershell = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+$arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSScriptRoot\taste.ps1`" -Mpv `"$Mpv`" -Key `"$Key`""
+$shortcut = $shell.CreateShortcut("$Startup\$title Taste.lnk")
+$shortcut.TargetPath = $powershell
+$shortcut.Arguments = $arguments
+$shortcut.WorkingDirectory = $PSScriptRoot
+$shortcut.WindowStyle = 7 # minimised, so no window flashes up at the Windows start
+$shortcut.Save()
+"Shortcut $Startup\$title Taste.lnk ($Key starts the TV)"
+if (-not $NoStart) {
+    # Replace a running start button, it may still wait for an older key or run older code.
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+        Where-Object { $_.CommandLine -like "*$PSScriptRoot\taste.ps1*" } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Start-Process $powershell $arguments -WindowStyle Hidden
 }

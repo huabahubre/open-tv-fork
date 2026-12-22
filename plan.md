@@ -42,6 +42,9 @@ The open-tv code stays untouched and unused.
 19. [x] `tv/Install.cmd`: one file from GitHub that installs mpv and the TV on any Windows PC.
         Check: install into a temp folder.
 20. [x] `tv/Anleitung.pdf`: one printable A4 page in German with a drawing of the remote. Check: look at the PDF.
+21. [x] Start button: Play/Pause on the remote sends Ctrl+Alt+Shift+F12 (Flirc cannot send F24). `tv/taste.ps1` runs hidden from Windows
+        start: TV closed, it starts it; TV open, it sends Play/Pause through mpv's pipe `zap-tv`. A script, because
+        Smart App Control blocks a self-built exe. Check: the key starts the TV, again = last channel, `install.ps1`.
 
 ## Keys (all in `tv/input.conf`)
 | Remote | Key | Action |
@@ -50,50 +53,56 @@ The open-tv code stays untouched and unused.
 | up / down (+ / -) | `UP`, `DOWN` | volume; in the overview: up / down |
 | center | `ENTER` | open overview / watch the selected channel |
 | Menu | `BS` | open / close overview, never exits |
-| Play/Pause | `F9` | last channel; on photos and podcasts: pause |
+| Play/Pause | `Ctrl+Alt+Shift+F12` (keyboard: `F9`) | TV closed: start it. Else last channel; on photos and podcasts: pause |
 | keyboard only | `ESC` | exit |
 
 ## Open
 - Final channel order, including her regional channel.
-- Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo).
-- Media PC assumed to run Windows.
-- Flirc and the Apple Remote: not working yet, see "Where we stopped".
-- Not tested: `Install.cmd` on a PC without mpv (the winget step) and the download from `main` (works once merged).
+- Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo). `Install.cmd` asks for it.
+- Not tested: `Install.cmd` on a PC without mpv (the winget step) and the download from `main`. Both happen on the final PC.
 - Podcasts play the newest episode and continue to older ones. Choosing an episode by hand: later, if she misses it.
 - Radio and podcast screen stands still. Burn-in protection: later, if the TV needs it.
-- Later: what Play/Pause (`F9`) should do, maybe "repair the sound". Needs to know how the sound breaks on that PC.
+- Later, if she misses them: the private channels (ProSieben, Sat.1, RTL, VOX, sixx, RTL II, Kabel Eins).
+  They publish no free streams, only DRM apps (Joyn, RTL+) that mpv cannot play. The house has cable: many cable
+  networks send them unencrypted in SD, and a FRITZ!Box Cable passes them to the PC as a playlist mpv can play.
+  WELT (was N24) and n-tv may have free streams of their own: check before adding.
 
-## Where we stopped (2026-12-21)
-Everything is on the branch `feature/zapping-tv`, draft PR 1 into `main`. The program works with the keyboard.
+## Where we stopped (2026-12-22)
+Done and merged into `main`. Tested on the laptop (Windows 11, Smart App Control on): `tv/test/run.ps1` and
+`tv/test/install.ps1` 0 failed, all seven remote buttons, Play/Pause starts the TV, and wakes the laptop from sleep.
+The first test run on a fresh PC once had 14 failures (photo, radio, podcast); the runs after it had none.
 
-### Continue on another PC
-1. `git clone https://github.com/huabahubre/open-tv-fork`, then `git switch feature/zapping-tv`.
-2. Install mpv (`winget install --id shinchiro.mpv --version 0.42.0 --exact`), then run `tv/setup.ps1 -Name "<name>"`.
-   It makes the desktop shortcut, `Ctrl+Alt+T` and `tv/script-opts/tv.conf` with the name for the greeting.
-   It also adds the program to Windows autostart. On a work PC, delete that shortcut from the Startup folder
-   (`shell:startup`), or skip setup and start it with `mpv.exe "--config-dir=<repo>\tv"`.
-3. Checks: `tv/test/run.ps1` and `tv/test/install.ps1`, both must end with 0 failed.
+### Flirc and the Apple Remote (works)
+- The stick is trained and holds the buttons itself: arrows, center = Enter, MENU = Backspace,
+  Play/Pause = Ctrl+Alt+Shift+F12 (`flirc_util.exe record_api 7 69`). Backup: `tv/flirc/apple-remote.fcfg`.
+- Not F24: Flirc only reports keys up to code 101, Windows never saw F24.
+- The Flirc software is not needed on the final PC. Only to retrain: install it, File, Load Configuration.
 
-Not in the repo, copy by hand if needed:
-- `tv/fernbedienung.png`, the photo of the remote. Only needed to rebuild the instruction pages.
-- `tv/script-opts/`, `tv/settings.json`, `tv/last-channel.txt`, `tv/podcasts.json`: personal, made again on first start.
+## Final PC: step by step
+1. Plug in the Flirc stick (best with a USB extension cable, away from the screen and lamps).
+2. Download `tv/Install.cmd` from GitHub (`main`, "Download raw file") and double-click it.
+   Windows may warn: "More info", "Run anyway". It installs mpv, puts the TV into `%LOCALAPPDATA%\Zap`,
+   asks for her name ("Mama") and sets up: autostart, desktop icon with `Ctrl+Alt+T`, and the start button.
+3. Restart Windows. The TV must start by itself, fullscreen, with "Hallo Mama!".
+4. Test all seven buttons. Then close the TV with Esc and press Play/Pause: the TV starts.
+5. Sleep: Settings, Accounts, Sign-in options, "If you've been away, when should Windows require you to sign in
+   again?" = Never. Otherwise the TV starts behind the lock screen.
+6. Device Manager, Keyboards, "HID Keyboard Device" of the Flirc (details: VID_20A0), Power Management:
+   "Allow this device to wake the computer". Check: `powercfg -devicequery wake_armed` lists it.
+   Put the PC to sleep, press Play/Pause once: it wakes and the TV runs.
+7. Check that Windows update pop-ups and notifications stay out of the picture (Focus / Do not disturb).
+8. Audio fix, see below.
+9. Put the printed instructions next to the TV: `tv/druck/` (sizes) or `tv/Anleitung.pdf` (A4).
 
-### Flirc and the Apple Remote (open)
-- The stick (Flirc 2.0, firmware 4.10.7) is seen by Windows as a keyboard. The remote sends a clean signal.
-- Problem: the stick saved a different code each time the same button was recorded, so no press is recognised
-  afterwards. Its log (`flirc_util.exe device_log -i -p`, Flirc window closed) showed constant short infrared
-  flicker with no button pressed. Something near the stick disturbs it: a screen, a lamp or sunlight.
-- The stick still holds 20 useless buttons, one of them saved as Escape. Escape exits the program, so it must go.
-- Next:
-  1. Put the stick away from screens and lamps (USB extension cable) and check with the log that it is quiet.
-  2. Flirc: File, Clear Configuration. Then Controllers, Full Keyboard, and record: the four arrows, center = Enter,
-     MENU = Backspace, Play/Pause = F9.
-  3. Each button must light up its key in Flirc, then test all seven in the program.
-- The buttons are stored on the stick, so it can be trained on any PC and moved to the media PC.
+### Audio fix (to do on the final PC, with Claude there)
+There is a command that repairs the audio driver and the receiver. It must run once when the TV starts and
+once when she changes the volume. The command itself is only on that PC, so it is added there:
+- Put the command into `tv/script-opts/tv.conf` (an option like `audiofix=...`), not into the repo.
+- In `tv/scripts/tv.lua`: run it with `mp.command_native_async` (`subprocess`, `playback_only = false`) at startup
+  and after a volume change. Volume keys repeat when held: run it once, a second or so after the last press.
+- Test it, then update with `Install.cmd` or copy the files into `%LOCALAPPDATA%\Zap`.
 
-### Still to do
-- Review of the branch, then mark PR 1 ready. After the merge into `main`, `tv/Install.cmd` downloads the new version.
-- Media PC: run `Install.cmd`, check autostart, `Ctrl+Alt+T`, fullscreen, and that sleep mode and update pop-ups
-  stay out of the picture.
-- Print sizes of the instruction page: `python tv/druck/build.py` rebuilds all of `tv/druck/`.
+### Upkeep
 - Run `tv/check-channels.ps1` every few months, streams die over time.
+- Print sizes of the instruction page: `python tv/druck/build.py` (needs Pillow and `tv/fernbedienung.png`).
+- Updates: change the repo, merge into `main`, run `Install.cmd` again on the final PC. Name and channels stay.

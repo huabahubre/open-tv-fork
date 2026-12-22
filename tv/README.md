@@ -12,7 +12,8 @@ It installs mpv 0.42.0 if it is missing, puts this `tv` folder into `%LOCALAPPDA
 for the greeting and runs `setup.ps1`: logos, the photo folder, start with Windows, and `Ctrl+Alt+T` on a desktop
 shortcut. Pressing that while the TV runs restarts the TV, so it also fixes a stuck one.
 Run it again to update. The channel list, name and settings on that PC stay.
-To undo: delete `Zap` from the desktop and from `shell:startup`, and the folder.
+To undo: restart Windows after deleting `Zap` from the desktop, `Zap` and `Zap Taste` from
+`shell:startup`, and the folder.
 
 [Anleitung.pdf](Anleitung.pdf) is one page to print and put next to the remote.
 
@@ -27,10 +28,16 @@ Flirc turns the Apple Remote into a keyboard, so these keys on a normal keyboard
 | down (-) | Down arrow | quieter | down | down |
 | center | Enter | open the overview | watch this channel | done |
 | Menu | Backspace | open the overview | close it | done |
-| Play/Pause | F9 | back to the last channel. Photos and podcasts: pause | same | same |
+| Play/Pause | Ctrl+Alt+Shift+F12 (keyboard: F9) | back to the last channel. Photos and podcasts: pause | same | same |
+| Play/Pause, TV closed | Ctrl+Alt+Shift+F12 | start the TV | | |
 | long press (optional) | Ctrl+Alt+T | start or restart the TV | | |
 
 In Flirc choose the "Full Keyboard" controller and click the key for each button.
+Play/Pause is the exception, it sends Ctrl+Alt+Shift+F12. With the Flirc window closed, run
+`flirc_util.exe record_api 7 69` (7 = Ctrl+Shift+Alt, 69 = F12) and press Play/Pause. Not F24: Flirc only reports keys up to 101.
+That combination is caught by `taste.ps1`, which `setup.ps1` starts hidden with Windows: it starts the TV, or passes Play/Pause
+to the running one. It is a script, not a program file, because Smart App Control blocks unsigned programs. Nobody types it by accident, so it never disturbs anyone using the PC.
+If the PC sleeps, allow Flirc to wake it: Device Manager, Keyboards, the Flirc entry, Power Management.
 The volume is the TV program's own. Pressing louder three times at its maximum raises the Windows volume too, shown
 as "Über Maximum". Quieter takes that back first. Keeping the button pressed never goes beyond the maximum.
 Never map Esc: it exits the TV and is meant for the real keyboard.

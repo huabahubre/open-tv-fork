@@ -83,7 +83,7 @@ $options = "channels=$dir\channels.m3u", "state=$dir\state.txt", "settings=$dir\
     "photos=$dir\photos", "positions=$dir\podcasts.json", "splash=0",
     "mixer=$PSScriptRoot\fake-volume.lua", "ard=$url/ard.json", "zdf=$url/zdf.json" | ForEach-Object { "tv-$_" }
 
-& $Mpv "--config-dir=$PSScriptRoot\.." --title=ZappingTvTest --ao=null --fullscreen=no --ontop=no --border=no `
+& $Mpv "--config-dir=$PSScriptRoot\.." --title=ZappingTvTest --ao=null --input-ipc-server= --fullscreen=no --ontop=no --border=no `
     --geometry=1280x720+9000+9000 --focus-on=never --show-in-taskbar=no --image-display-duration=2 `
     "--script=$PSScriptRoot\zap.lua" `
     "--script-opts=$($options -join ','),dir=$dir,url=$url" `

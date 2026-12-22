@@ -33,11 +33,11 @@ Copy-Item "$source\*" $target -Recurse -Force
 Remove-Item $temp -Recurse -Force
 
 $options = @{}
-if ($test) { $options = @{ Pictures = "$test\pictures"; Startup = "$test\links"; Desktop = "$test\links" } }
+if ($test) { $options = @{ Pictures = "$test\pictures"; Startup = "$test\links"; Desktop = "$test\links"; NoStart = $true } }
 elseif (-not (Test-Path "$target\script-opts\tv.conf")) {
     $name = Read-Host 'Wie heisst die Person, die begruesst wird? (leer lassen = keine Begruessung)'
     if ($name) { $options.Name = $name }
 }
 & "$target\setup.ps1" @options
 ''
-"Fertig. Zap startet ab jetzt mit Windows, und mit Strg+Alt+T oder dem Symbol auf dem Desktop."
+"Fertig. Zap startet ab jetzt mit Windows, mit Play/Pause auf der Fernbedienung, mit Strg+Alt+T oder dem Symbol auf dem Desktop."
