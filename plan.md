@@ -31,7 +31,7 @@ The open-tv code stays untouched and unused.
         Quieter takes that back first. Check: `tv/test/run.ps1` with a fake Windows volume.
 14. [x] Colours: a modern dark look, and a "Farben" line in the settings with several palettes.
         Check: `tv/test/run.ps1`, pictures of every palette next to the old look.
-15. [x] Name and logo: "Zap" (one place: `title=` in `tv/mpv.conf`), a round button with a small remote,
+15. [x] No logo and no brand name since 2026-12-23, only "Fernsehen" and the greeting. Before that: "Zap" (one place: `title=` in `tv/mpv.conf`), a round button with a small remote,
         start screen with logo, greeting and loading dots. Check: picture of the start screen.
 16. [x] Photo channel: all pictures of one folder (with subfolders) as an endless random slideshow.
         Check: `tv/test/run.ps1` with test pictures, and with an empty folder.
@@ -52,14 +52,13 @@ The open-tv code stays untouched and unused.
 | right / left | `RIGHT`/`PGUP`, `LEFT`/`PGDWN` | next / previous channel; in the overview: later / earlier |
 | up / down (+ / -) | `UP`, `DOWN` | volume; in the overview: up / down |
 | center | `ENTER` | open overview / watch the selected channel |
-| Menu | `BS` | open / close overview, never exits |
+| Menu | `BS` | open / close overview. Kept pressed for 1.5 s: close the TV |
 | Play/Pause | `Ctrl+Alt+Shift+F12` (keyboard: `F9`) | TV closed: start it. Else last channel; on photos and podcasts: pause |
 | keyboard only | `ESC` | exit |
 
 ## Open
 - Final channel order, including her regional channel.
 - Her name: goes in `tv/script-opts/tv.conf`, not committed (public repo). `Install.cmd` asks for it.
-- Not tested: `Install.cmd` on a PC without mpv (the winget step) and the download from `main`. Both happen on the final PC.
 - Podcasts play the newest episode and continue to older ones. Choosing an episode by hand: later, if she misses it.
 - Radio and podcast screen stands still. Burn-in protection: later, if the TV needs it.
 - Later, if she misses them: the private channels (ProSieben, Sat.1, RTL, VOX, sixx, RTL II, Kabel Eins).
@@ -84,23 +83,24 @@ The first test run on a fresh PC once had 14 failures (photo, radio, podcast); t
    Windows may warn: "More info", "Run anyway". It installs mpv, puts the TV into `%LOCALAPPDATA%\Zap`,
    asks for her name ("Mama") and sets up: autostart, desktop icon with `Ctrl+Alt+T`, and the start button.
 3. Restart Windows. The TV must start by itself, fullscreen, with "Hallo Mama!".
-4. Test all seven buttons. Then close the TV with Esc and press Play/Pause: the TV starts.
+4. Test all seven buttons. Then close the TV with a long press on Menu and press Play/Pause: the TV starts.
 5. Sleep: Settings, Accounts, Sign-in options, "If you've been away, when should Windows require you to sign in
    again?" = Never. Otherwise the TV starts behind the lock screen.
 6. Device Manager, Keyboards, "HID Keyboard Device" of the Flirc (details: VID_20A0), Power Management:
    "Allow this device to wake the computer". Check: `powercfg -devicequery wake_armed` lists it.
    Put the PC to sleep, press Play/Pause once: it wakes and the TV runs.
-7. Check that Windows update pop-ups and notifications stay out of the picture (Focus / Do not disturb).
-8. Audio fix, see below.
+7. Notifications off: Settings, System, Notifications (done, `ToastEnabled` = 0). Play/Pause also closes an open
+   Windows search or start menu, which would cover the TV.
+8. Audio fix, see below (done).
 9. Put the printed instructions next to the TV: `tv/druck/` (sizes) or `tv/Anleitung.pdf` (A4).
 
-### Audio fix (to do on the final PC, with Claude there)
-There is a command that repairs the audio driver and the receiver. It must run once when the TV starts and
-once when she changes the volume. The command itself is only on that PC, so it is added there:
-- Put the command into `tv/script-opts/tv.conf` (an option like `audiofix=...`), not into the repo.
-- In `tv/scripts/tv.lua`: run it with `mp.command_native_async` (`subprocess`, `playback_only = false`) at startup
-  and after a volume change. Volume keys repeat when held: run it once, a second or so after the last press.
-- Test it, then update with `Install.cmd` or copy the files into `%LOCALAPPDATA%\Zap`.
+### Audio fix (done 2026-12-23)
+The final PC has its own repair for the HDMI sound: a scheduled task that restarts "Intel(R) Display-Audio".
+`tv/scripts/tv.lua` runs the command in `audiofix=` at startup and 1 second after the last volume press.
+- On the final PC `%LOCALAPPDATA%\Zap\script-opts\tv.conf` has `audiofix=schtasks /run /tn HDMI-Audio-Reset`.
+  Updates with `Install.cmd` keep it.
+- Measured there: the receiver gets sound again within a second of the reset, the TV keeps playing.
+- Check: `tv/test/run.ps1` with a command that only counts.
 
 ### Upkeep
 - Run `tv/check-channels.ps1` every few months, streams die over time.

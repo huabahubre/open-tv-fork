@@ -1,5 +1,5 @@
 @echo off
-rem Installs Zap on this PC: double-click this file. Run it again to update.
+rem Installs the TV on this PC: double-click this file. Run it again to update.
 rem It installs mpv if it is missing, downloads the tv folder from GitHub, asks for the name and runs setup.ps1.
 set "ZAP_SELF=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "iex ((Get-Content -Raw -Encoding UTF8 $env:ZAP_SELF) -split ('#P'+'S#'), 2)[1]"
@@ -20,7 +20,7 @@ if (-not (Test-Path $mpv)) {
     if (-not (Test-Path $mpv)) { throw 'mpv konnte nicht installiert werden. Bitte von https://mpv.io installieren und noch einmal starten.' }
 }
 
-'Lade Zap ...'
+'Lade das Fernsehprogramm ...'
 $temp = Join-Path $env:TEMP 'zap-install'
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $temp, $target | Out-Null
@@ -40,4 +40,4 @@ elseif (-not (Test-Path "$target\script-opts\tv.conf")) {
 }
 & "$target\setup.ps1" @options
 ''
-"Fertig. Zap startet ab jetzt mit Windows, mit Play/Pause auf der Fernbedienung, mit Strg+Alt+T oder dem Symbol auf dem Desktop."
+"Fertig. Das Fernsehen startet ab jetzt mit Windows, mit Play/Pause auf der Fernbedienung, mit Strg+Alt+T oder dem Symbol auf dem Desktop."

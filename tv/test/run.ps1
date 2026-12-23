@@ -80,7 +80,7 @@ $server = Start-Job -ArgumentList $dir, $web {
 [IO.File]::WriteAllText("$dir\channels.m3u", [IO.File]::ReadAllText("$PSScriptRoot\channels.m3u").Replace(
     'MASTER', "$url/master.m3u8").Replace('FEED', "$web/feed.xml"))
 $options = "channels=$dir\channels.m3u", "state=$dir\state.txt", "settings=$dir\settings.json", "temp=$dir",
-    "photos=$dir\photos", "positions=$dir\podcasts.json", "splash=0",
+    "photos=$dir\photos", "positions=$dir\podcasts.json", "splash=0", "audiofix=echo x>>$dir\audiofix.txt",
     "mixer=$PSScriptRoot\fake-volume.lua", "ard=$url/ard.json", "zdf=$url/zdf.json" | ForEach-Object { "tv-$_" }
 
 & $Mpv "--config-dir=$PSScriptRoot\.." --title=ZappingTvTest --ao=null --input-ipc-server= --fullscreen=no --ontop=no --border=no `

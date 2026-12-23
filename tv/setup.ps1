@@ -74,12 +74,12 @@ Remove-Item $download -ErrorAction SilentlyContinue
 
 $shell = New-Object -ComObject WScript.Shell
 foreach ($folder in $Startup, $Desktop) {
-    Remove-Item "$folder\Fernsehen.lnk" -ErrorAction SilentlyContinue # its name before it had one
+    Remove-Item "$folder\Zap.lnk", "$folder\Zap Taste.lnk" -ErrorAction SilentlyContinue # its earlier name
     $shortcut = $shell.CreateShortcut("$folder\$title.lnk")
     $shortcut.TargetPath = $Mpv
     $shortcut.Arguments = "`"--config-dir=$PSScriptRoot`""
     $shortcut.WorkingDirectory = $PSScriptRoot
-    $shortcut.IconLocation = "$PSScriptRoot\logo.ico"
+    $shortcut.IconLocation = "$env:WINDIR\System32\imageres.dll,-109" # the plain Windows screen
     # Windows only honours shortcut keys on the desktop and in the start menu.
     if ($folder -eq $Desktop) { $shortcut.Hotkey = 'Ctrl+Alt+T' }
     $shortcut.Save()

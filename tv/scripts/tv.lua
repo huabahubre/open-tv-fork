@@ -14,22 +14,23 @@ local opts = {
     logos = "~~/logos",
     mixer = "~~/windows-volume.lua",
     temp = os.getenv("TEMP") or ".",
-    title = "",    -- name on the start screen. Empty: the window title from mpv.conf
-    photos = "",   -- folder of the photo channel. Empty: Pictures/<title>
+    photos = "",   -- folder of the photo channel. Empty: Pictures/<window title from mpv.conf>
     positions = "~~/podcasts.json",
+    audiofix = "", -- command that repairs the sound of this PC, without quotes. Runs at the start and after a volume change
     splash = 1.5,  -- seconds the start screen stays at least
     -- Programme of one day (%s). Public APIs of the broadcasters, no key needed.
     ard = "https://programm-api.ard.de/program/api/program?day=%s",
     zdf = "https://zdf-prod-futura.zdf.de/mediathekV2/live-tv/%s",
 }
 require("mp.options").read_options(opts, "tv")
-local TITLE = opts.title ~= "" and opts.title or mp.get_property("title", "")
-local PHOTOS = opts.photos ~= "" and opts.photos or "~/Pictures/" .. TITLE
+local PHOTOS = opts.photos ~= "" and opts.photos or "~/Pictures/" .. mp.get_property("title", "")
 
 local SCREEN_SECONDS = 60 -- an untouched overview or settings screen closes by itself
 local GRID = 120 * 60     -- seconds of programme next to each other in the overview
 local VOLUME_SECONDS = 2  -- how long the volume bar stays
 local VOLUME_STEP = 5
+local CLOSE_SECONDS = 1.5  -- keeping Menu pressed this long closes the TV
+local AUDIOFIX_SECONDS = 1 -- the audio fix runs this long after the last press of louder or quieter
 local MAX_PRESSES = 3     -- louder at the maximum: this press starts to raise the Windows volume
 local QUIETEST_START = 30 -- an evening that ended silent must not look like a broken TV the next day
 local GUIDE_MINUTES = 30  -- how often the programme is fetched again
@@ -147,6 +148,7 @@ local setting = 1          -- line in the settings
 local banner_visible, volume_visible, started, failed = false, false, false, false
 local notice = nil         -- what to say instead of "no reception"
 local last_pos, stalled = nil, 0
+local closing = false       -- Menu was kept pressed: the TV closes as soon as it is released
 local presses = 0          -- how often louder was pressed at the maximum
 local windows_before = nil -- Windows volume before the TV raised it
 local windows_level = nil
@@ -303,20 +305,7 @@ local function text(ass, x, y, align, size, color, str, max_x)
     ass:append(mp.command_native({"escape-ass", str}))
 end
 
--- The logo of the program: a round button with the first letter of its name.
-local function draw_logo(ass, x, y, r)
-    box(ass, x - r, y - r, 2 * r, 2 * r, ACCENT, "00", r)
-    -- A small remote: body, the ring on top, two buttons below it
-    local function dot(dx, dy, d, color) box(ass, x + r * (dx - d), y + r * (dy - d), r * 2 * d, r * 2 * d, color, "00", r * d) end
-    box(ass, x - r * 0.24, y - r * 0.72, r * 0.48, r * 1.44, BACK, "00", r * 0.24)
-    dot(0, -0.36, 0.22, INK)
-    dot(0, -0.36, 0.12, BACK)
-    dot(-0.1, 0.04, 0.07, INK)
-    dot(0.1, 0.04, 0.07, INK)
-end
-
 -- White card with the logo on it. Without a logo: the channel's name, or nothing where the name is next to it.
--- The program's own logo is only on the start screen.
 local function logo(ass, channel, x, y, h, named)
     local w, pad = h * LOGO_W / LOGO_H, h * 0.08
     local file = channel.id and path(opts.logos .. "/" .. channel.id .. ".bgra")
@@ -577,9 +566,12 @@ end
 
 -- Start screen. Its background and the loading dots come from the curtain below.
 local function draw_start(ass)
-    draw_logo(ass, view.w / 2, view.h * 0.3, 130)
-    text(ass, view.w / 2, view.h * 0.52, 5, 120, INK, TITLE)
-    if opts.name ~= "" then text(ass, view.w / 2, view.h * 0.65, 5, 70, ACCENT, "Hallo " .. opts.name .. "!") end
+    if opts.name ~= "" then text(ass, view.w / 2, view.h * 0.45, 5, 120, INK, "Hallo " .. opts.name .. "!") end
+end
+
+local function draw_goodbye(ass)
+    box(ass, 0, 0, view.w, view.h, BACK, "00", 0)
+    text(ass, view.w / 2, view.h * 0.45, 5, 120, INK, "Tschüss" .. (opts.name ~= "" and " " .. opts.name or "") .. "!")
 end
 
 local function has_picture()
@@ -619,7 +611,9 @@ local function draw()
     local ass = assdraw.ass_new()
     if win_h > 0 then
         set_view(settings.size, settings.text)
-        if screen == "list" then
+        if closing then
+            draw_goodbye(ass)
+        elseif screen == "list" then
             draw_list(ass)
         else
             set_picture()
@@ -635,7 +629,7 @@ local function draw()
                 text(ass, 60 + em(150), 60 + em(50), 5, 56, ACCENT, "Pause")
             end
         end
-        if volume_visible then draw_volume(ass) end
+        if volume_visible and not closing then draw_volume(ass) end
         if screen == "settings" then
             set_view(100, 100)
             draw_settings(ass)
@@ -653,7 +647,7 @@ local function draw()
         volume = mp.get_property_number("volume"), windows = windows_level or -1, over = windows_before ~= nil,
         size = settings.size, now = now and now.title or "", next = next and next.title or "",
         chosen = chosen and chosen.title or "", palette = PALETTES[settings.palette][1],
-        notice = notice or "", sound = started and not has_picture(),
+        notice = notice or "", closing = closing, sound = started and not has_picture(),
     })
 end
 
@@ -994,6 +988,21 @@ end
 local has_mixer, mixer = pcall(dofile, path(opts.mixer))
 if not has_mixer then mp.msg.warn("no Windows volume: " .. tostring(mixer)) end
 
+local function fix_audio()
+    if opts.audiofix == "" then return end
+    mp.command_native_async({
+        name = "subprocess", playback_only = false, capture_stdout = true, capture_stderr = true,
+        args = {"cmd", "/c", opts.audiofix},
+    }, function(_, result)
+        if not result or result.status ~= 0 then
+            mp.msg.warn("audiofix failed: " .. (result and result.stderr or "not started"))
+        end
+    end)
+end
+-- Restarted by every press, so holding or repeating the button runs the command only once.
+local audiofix_timer = mp.add_timeout(AUDIOFIX_SECONDS, fix_audio)
+audiofix_timer:kill()
+
 -- held: the button is kept pressed. Beyond the maximum only single presses count, so that it cannot get very
 -- loud by accident. Quieter first takes back what was added to the Windows volume.
 local function change_volume(delta, held)
@@ -1020,6 +1029,8 @@ local function change_volume(delta, held)
     volume_visible = true
     volume_timer:kill()
     volume_timer:resume()
+    audiofix_timer:kill()
+    audiofix_timer:resume()
     draw()
 end
 
@@ -1057,9 +1068,29 @@ local function open_list()
     show("list")
 end
 
-mp.add_key_binding(nil, "menu", function()
-    if screen then show(nil) else open_list() end
+-- Keeping Menu pressed closes the TV, but only on release: otherwise the rest of the long press would type
+-- Backspace into the window behind the TV.
+local function close_tv()
+    save_position()
+    mp.commandv("quit")
+end
+local close_timer
+close_timer = mp.add_timeout(CLOSE_SECONDS, function()
+    closing = true
+    mp.set_property_bool("mute", true)
+    show(nil)
+    mp.add_timeout(5, close_tv) -- in case the release never arrives
 end)
+close_timer:kill()
+mp.add_key_binding(nil, "menu", function(key)
+    if key.event == "up" then
+        close_timer:kill()
+        if closing then close_tv() end
+    elseif key.event ~= "repeat" and not closing then
+        if key.event == "down" then close_timer:resume() end
+        if screen then show(nil) else open_list() end
+    end
+end, {complex = true})
 -- Play/Pause: photos and podcasts stop and go on, everywhere else it is the last channel.
 mp.add_key_binding(nil, "last", function()
     show(nil)
@@ -1165,6 +1196,7 @@ curtain_timer:resume()
 mp.add_timeout(opts.splash, function()
     if not loading then load_stream() end
 end)
+fix_audio()
 prepare_all()
 refresh_guide()
 mp.add_periodic_timer(10, function()

@@ -20,6 +20,31 @@ public static class Taste {
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr window, int id, int modifiers, int key);
     [DllImport("user32.dll")] static extern int GetMessage(out Message message, IntPtr window, int min, int max);
 
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int max);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, int flags, UIntPtr extra);
+
+    // Search, start menu, notification area: all are this kind of window, the TV and normal programs are not.
+    static bool SearchOpen() {
+        var name = new System.Text.StringBuilder(64);
+        GetClassName(GetForegroundWindow(), name, 64);
+        return name.ToString() == "Windows.UI.Core.CoreWindow";
+    }
+
+    // Windows search and the start menu cover even a fullscreen window and take its keys, and Windows does not let
+    // the TV take the focus from them. So close them with Esc, but only while they are in front: Esc quits the TV.
+    static void CloseSearch() {
+        for (int i = 0; i < 5 && SearchOpen(); i++) { // the first Esc may only clear the typed text
+            // With Ctrl and Shift still down, Esc would open the task manager.
+            for (int j = 0; j < 100 && (GetAsyncKeyState(0x10) < 0 || GetAsyncKeyState(0x11) < 0 || GetAsyncKeyState(0x12) < 0); j++) Thread.Sleep(20);
+            if (!SearchOpen()) return;
+            keybd_event(0x1B, 0, 0, UIntPtr.Zero);
+            keybd_event(0x1B, 0, 2, UIntPtr.Zero);
+            Thread.Sleep(400);
+        }
+    }
+
     // keyName: a key with optional modifiers, like Ctrl+Alt+Shift+F12
     public static int Run(string mpv, string folder, string keyName) {
         int modifiers = MOD_NOREPEAT;
@@ -47,6 +72,7 @@ public static class Taste {
     }
 
     static void Press(string mpv, string folder) {
+        CloseSearch();
         try {
             using (var pipe = new NamedPipeClientStream(".", Pipe, PipeDirection.Out)) {
                 pipe.Connect(500);

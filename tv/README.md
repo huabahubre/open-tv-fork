@@ -1,4 +1,4 @@
-# Zap
+# Fernsehen
 
 A fullscreen TV for someone who does not want to use a computer: one button starts it, two buttons
 change the channel, two change the volume, and an overview shows what is on now and next. Besides TV it has radio, podcasts and a slideshow of her photos. It is [mpv](https://mpv.io) with a small script, nothing to build.
@@ -12,10 +12,10 @@ It installs mpv 0.42.0 if it is missing, puts this `tv` folder into `%LOCALAPPDA
 for the greeting and runs `setup.ps1`: logos, the photo folder, start with Windows, and `Ctrl+Alt+T` on a desktop
 shortcut. Pressing that while the TV runs restarts the TV, so it also fixes a stuck one.
 Run it again to update. The channel list, name and settings on that PC stay.
-To undo: restart Windows after deleting `Zap` from the desktop, `Zap` and `Zap Taste` from
+To undo: restart Windows after deleting `Fernsehen` from the desktop, `Fernsehen` and `Fernsehen Taste` from
 `shell:startup`, and the folder.
 
-[Anleitung.pdf](Anleitung.pdf) is one page to print and put next to the remote.
+[Anleitung.pdf](Anleitung.pdf) is one page to print and put next to the remote. [Hilfe.pdf](Hilfe.pdf) has every button and key, and answers to common questions.
 
 ## Buttons
 Flirc turns the Apple Remote into a keyboard, so these keys on a normal keyboard do exactly the same.
@@ -28,6 +28,7 @@ Flirc turns the Apple Remote into a keyboard, so these keys on a normal keyboard
 | down (-) | Down arrow | quieter | down | down |
 | center | Enter | open the overview | watch this channel | done |
 | Menu | Backspace | open the overview | close it | done |
+| Menu, kept pressed for 1.5 seconds | Backspace | close the TV | same | same |
 | Play/Pause | Ctrl+Alt+Shift+F12 (keyboard: F9) | back to the last channel. Photos and podcasts: pause | same | same |
 | Play/Pause, TV closed | Ctrl+Alt+Shift+F12 | start the TV | | |
 | long press (optional) | Ctrl+Alt+T | start or restart the TV | | |
@@ -36,7 +37,7 @@ In Flirc choose the "Full Keyboard" controller and click the key for each button
 Play/Pause is the exception, it sends Ctrl+Alt+Shift+F12. With the Flirc window closed, run
 `flirc_util.exe record_api 7 69` (7 = Ctrl+Shift+Alt, 69 = F12) and press Play/Pause. Not F24: Flirc only reports keys up to 101.
 That combination is caught by `taste.ps1`, which `setup.ps1` starts hidden with Windows: it starts the TV, or passes Play/Pause
-to the running one. It is a script, not a program file, because Smart App Control blocks unsigned programs. Nobody types it by accident, so it never disturbs anyone using the PC.
+to the running one. First it closes an open Windows search or start menu, which would cover the TV. It is a script, not a program file, because Smart App Control blocks unsigned programs. Nobody types it by accident, so it never disturbs anyone using the PC.
 If the PC sleeps, allow Flirc to wake it: Device Manager, Keyboards, the Flirc entry, Power Management.
 The volume is the TV program's own. Pressing louder three times at its maximum raises the Windows volume too, shown
 as "Über Maximum". Quieter takes that back first. Keeping the button pressed never goes beyond the maximum.
@@ -66,7 +67,7 @@ offer a free stream, so they are missing.
 
 | `group-title` | Address | What it does |
 |---|---|---|
-| `Fotos` | `fotos:` | Shows all pictures in `Pictures\Zap` and its subfolders, mixed, 10 seconds each, forever. Put pictures or whole folders there. |
+| `Fotos` | `fotos:` | Shows all pictures in `Pictures\Fernsehen` and its subfolders, mixed, 10 seconds each, forever. Put pictures or whole folders there. |
 | `Radio` | the stream | Plays it and shows the station and the current title. |
 | `Podcast` | the RSS feed | Plays the newest episode, then older ones. It continues where she stopped, until a newer episode is out. |
 
@@ -78,6 +79,7 @@ offer a free stream, so they are missing.
 | Her name | `setup.ps1 -Name "..."` |
 | The name of the program | `title=` in `mpv.conf`, then `setup.ps1` |
 | The photo folder, seconds per photo | `photos=` in `script-opts/tv.conf`, `image-display-duration` in `mpv.conf` |
+| A command that repairs the sound, run at the start and 1 second after the last volume press | `audiofix=` in `script-opts/tv.conf`, without quotes |
 | Size, text size | on the TV, see above |
 | More colour sets, timings | top of `scripts/tv.lua` |
 

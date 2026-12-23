@@ -6,7 +6,7 @@ tv = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); edge = r'C:\Pr
 src = open(tv + '/Anleitung.html', encoding='utf-8').read()
 two = '''<footer>
   <div><h2>Kein Bild?</h2><p>Kurz warten. Sonst einen Sender weiter und wieder zurück.</p></div>
-  <div><h2>Verlaufen?</h2><p>Mehrmals „Schließen“ drücken. Das führt immer zurück.</p></div>
+  <div><h2>Verlaufen?</h2><p>Mehrmals kurz „Schließen“ drücken. Das führt immer zurück.</p></div>
 '''
 for name, w, h in [('10x15', 100, 150), ('13x18', 130, 180), ('15x20', 150, 200), ('20x30', 200, 300), ('A5', 148, 210), ('Letter', 215.9, 279.4)]:
     z = w / 210; units = h / z

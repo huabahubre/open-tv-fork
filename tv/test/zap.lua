@@ -28,8 +28,11 @@ local steps = coroutine.wrap(function(resume)
         return content
     end
 
+    local function fixes() return select(2, read("audiofix.txt"):gsub("x", "")) end
+
     while not mp.get_property_native("user-data/tv") do wait(0.2) end
     wait(1);                     expect("resumes the saved channel", {channel = 2, screen = "tv"})
+    check("the audio fix runs at the start", fixes() == 1)
     press("RIGHT");              expect("right = next", {channel = 3, banner = true})
     press("LEFT");               expect("left = previous", {channel = 2})
     press("PGUP");               expect("page up = next", {channel = 3})
@@ -43,6 +46,9 @@ local steps = coroutine.wrap(function(resume)
 
     press("BS");                 expect("Menu opens the overview on the current channel", {screen = "list", selected = 1})
     press("BS");                 expect("Menu closes the overview", {channel = 1, screen = "tv"})
+    mp.commandv("keydown", "BS"); wait(0.8); mp.commandv("keyup", "BS"); wait(1.5)
+    expect("a slightly longer press on Menu does not close the TV", {screen = "list", closing = false})
+    press("BS")
     press("ENTER");              expect("center opens it too", {screen = "list", selected = 1, chosen = "ARD jetzt"})
     check("the picture moves into the corner", mp.get_property_number("video-margin-ratio-right") > 0.5)
     press("RIGHT");              expect("right = later programme", {channel = 1, selected = 1, chosen = "ARD danach"})
@@ -62,13 +68,14 @@ local steps = coroutine.wrap(function(resume)
     press("UP", "UP");           expect("up = louder", {channel = 2, volume = 100})
     press("UP", "UP");           expect("two more presses only warn", {volume = 100, windows = 40, over = false})
     press("UP");                 expect("the third raises the Windows volume", {volume = 100, windows = 45, over = true})
-    wait(2.5); press("UP");      expect("later it goes on directly", {volume = 100, windows = 50, over = true})
+    wait(2.5);                   check("the audio fix runs once after several presses", fixes() == 2)
+    press("UP");                 expect("later it goes on directly", {volume = 100, windows = 50, over = true})
     press("DOWN");               expect("quieter takes that back first", {volume = 100, windows = 45, over = true})
     press("DOWN");               expect("until it is as before", {volume = 100, windows = 40, over = false})
     press("DOWN");               expect("then the own volume", {volume = 95, windows = 40, over = false})
     press("UP"); mp.commandv("keydown", "UP"); wait(1.5); mp.commandv("keyup", "UP")
     expect("holding the button does not go over the maximum", {volume = 100, windows = 40, over = false})
-    wait(2.5)
+    wait(2.5);                   check("and once after holding the button", fixes() == 3)
 
     press("ENTER", "UP", "UP"); expect("the settings are the last line", {screen = "list", selected = 8})
     press("ENTER");              expect("center opens them", {screen = "settings", size = 100, palette = "Nacht"})
@@ -131,8 +138,13 @@ local steps = coroutine.wrap(function(resume)
     press("RIGHT", "LEFT"); wait(3)
     check("also in an older episode", mp.get_property("media-title") == "Folge 1")
 
+    mp.commandv("keydown", "BS"); wait(2)
+    expect("keeping Menu pressed says goodbye", {closing = true, screen = "tv"})
     print(failures .. " failed")
-    mp.commandv("quit", failures == 0 and 0 or 1)
+    if failures > 0 then mp.commandv("quit", 1) end
+    mp.commandv("keyup", "BS"); wait(2) -- this closes the TV and ends the test with 0
+    print("FAIL  releasing Menu closes the TV")
+    mp.commandv("quit", 1)
 end)
 steps(function() steps() end)
 mp.add_timeout(240, function() print("FAIL  test is stuck"); mp.commandv("quit", 1) end)
