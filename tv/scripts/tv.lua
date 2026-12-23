@@ -140,7 +140,7 @@ do
     end
 end
 
-local current, previous
+local current
 local screen = nil         -- nil = only the TV, "list" = overview, "settings"
 local selected = 1         -- line in the overview: a channel, or after the last one the settings
 local cursor = nil         -- selected moment in the overview, nil = now
@@ -932,7 +932,7 @@ end
 local function play(index)
     if index == current then return end
     save_position()
-    previous, current, failed = current, index, false
+    current, failed = index, false
     save_state()
     load_stream()
 end
@@ -1082,24 +1082,30 @@ close_timer = mp.add_timeout(CLOSE_SECONDS, function()
     mp.add_timeout(5, close_tv) -- in case the release never arrives
 end)
 close_timer:kill()
+local function toggle_settings()
+    setting = 1
+    show(screen ~= "settings" and "settings" or nil)
+end
+-- A short press acts on release, so that a long one does not show the settings first.
 mp.add_key_binding(nil, "menu", function(key)
-    if key.event == "up" then
+    if key.event == "down" then
         close_timer:kill()
-        if closing then close_tv() end
-    elseif key.event ~= "repeat" and not closing then
-        if key.event == "down" then close_timer:resume() end
-        if screen then show(nil) else open_list() end
+        close_timer:resume()
+    elseif key.event == "up" then
+        close_timer:kill()
+        if closing then close_tv() else toggle_settings() end
+    elseif key.event == "press" then
+        toggle_settings()
     end
 end, {complex = true})
--- Play/Pause: photos and podcasts stop and go on, everywhere else it is the last channel.
-mp.add_key_binding(nil, "last", function()
+-- Play/Pause is the button that starts the TV (taste.ps1). While it runs: back to the picture, and photos and
+-- podcasts stop and go on. It never changes the channel.
+mp.add_key_binding(nil, "power", function()
     show(nil)
     local group = channels[current].group
     if group == "Fotos" or group == "Podcast" then
         mp.set_property_bool("pause", not mp.get_property_bool("pause"))
         save_position()
-    elseif previous then
-        play(previous)
     end
 end)
 mp.add_key_binding(nil, "ok", function()

@@ -52,8 +52,8 @@ The open-tv code stays untouched and unused.
 | right / left | `RIGHT`/`PGUP`, `LEFT`/`PGDWN` | next / previous channel; in the overview: later / earlier |
 | up / down (+ / -) | `UP`, `DOWN` | volume; in the overview: up / down |
 | center | `ENTER` | open overview / watch the selected channel |
-| Menu | `BS` | open / close overview. Kept pressed for 1.5 s: close the TV |
-| Play/Pause | `Ctrl+Alt+Shift+F12` (keyboard: `F9`) | TV closed: start it. Else last channel; on photos and podcasts: pause |
+| Menu | `BS` | open / close the settings. Kept pressed for 1.5 s: close the TV |
+| Play/Pause | `Ctrl+Alt+Shift+F12` (keyboard: `F9`) | TV closed: start it. On photos and podcasts: pause. Else back to the picture |
 | keyboard only | `ESC` | exit |
 
 ## Open

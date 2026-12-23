@@ -27,9 +27,9 @@ Flirc turns the Apple Remote into a keyboard, so these keys on a normal keyboard
 | up (+) | Up arrow | louder | up | up |
 | down (-) | Down arrow | quieter | down | down |
 | center | Enter | open the overview | watch this channel | done |
-| Menu | Backspace | open the overview | close it | done |
+| Menu | Backspace | open the settings | open the settings | done |
 | Menu, kept pressed for 1.5 seconds | Backspace | close the TV | same | same |
-| Play/Pause | Ctrl+Alt+Shift+F12 (keyboard: F9) | back to the last channel. Photos and podcasts: pause | same | same |
+| Play/Pause | Ctrl+Alt+Shift+F12 (keyboard: F9) | nothing. Photos and podcasts: pause | close it | close them |
 | Play/Pause, TV closed | Ctrl+Alt+Shift+F12 | start the TV | | |
 | long press (optional) | Ctrl+Alt+T | start or restart the TV | | |
 
@@ -45,7 +45,7 @@ Never map Esc: it exits the TV and is meant for the real keyboard.
 Save the Flirc configuration as `flirc/apple-remote.fcfg`.
 
 ## Settings on the TV
-The last line of the overview (press up on channel 1) opens them: colours (six sets), size, text size, distance to the edge, how long the
+Menu opens them, and so does the last line of the overview: colours (six sets), size, text size, distance to the edge, how long the
 info stays after zapping, and a reset. The bottom of the screen shows the effect right away. Saved in `settings.json`.
 
 ## Change the channels

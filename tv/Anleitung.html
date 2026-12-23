@@ -19,6 +19,8 @@ main svg { width: 190mm; height: 150mm; display: block; }
 .small { font-size: 4.3px; fill: #46505F; }
 .line { stroke: #1F7FD6; stroke-width: 0.7; fill: none; }
 .dot { fill: #1F7FD6; }
+.icon { fill: none; stroke: #1F7FD6; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.icon .full { fill: #1F7FD6; }
 footer { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding: 8mm 12mm 0; }
 footer div { background: #EEF5FC; border-radius: 4mm; padding: 5mm 6mm; min-height: 30mm; border-top: 1.6mm solid #5BB8FF; }
 h2 { font-size: 7.6mm; margin-bottom: 3mm; }
@@ -39,27 +41,31 @@ footer p { font-size: 5.2mm; line-height: 1.4; }
 
   <path class="line" d="M81.6 32.4 L70 42 H64"/><circle class="dot" cx="81.6" cy="32.4" r="1.6"/>
   <text class="big" x="62" y="43" text-anchor="end">Sender zurück</text>
+  <path class="icon" d="M16 40.8 h-7 M11.8 38 l-2.8 2.8 l2.8 2.8"/>
 
   <path class="line" d="M79.7 57.7 L70 66 H64"/><circle class="dot" cx="79.7" cy="57.7" r="1.6"/>
-  <text class="big" x="62" y="67" text-anchor="end">Schließen</text>
+  <text class="big" x="62" y="67" text-anchor="end">Einstellungen</text>
   <text class="small" x="62" y="73" text-anchor="end">lange drücken: ausschalten</text>
 
   <path class="line" d="M94.9 18.9 L120 8 H126"/><circle class="dot" cx="94.9" cy="18.9" r="1.6"/>
   <text class="big" x="128" y="9" text-anchor="start">Lauter</text>
+  <g class="icon" transform="translate(151 6.8)"><path class="full" d="M0 -1.4 H1.8 L4.6 -3.6 V3.6 L1.8 1.4 H0 Z"/><path d="M6.2 -1.7 A2.4 2.4 0 0 1 6.2 1.7 M7.7 -3.1 A4.4 4.4 0 0 1 7.7 3.1"/></g>
 
   <path class="line" d="M108.1 32.4 L120 26 H126"/><circle class="dot" cx="108.1" cy="32.4" r="1.6"/>
   <text class="big" x="128" y="27" text-anchor="start">Sender weiter</text>
+  <path class="icon" d="M173 24.8 h7 M177.2 22 l2.8 2.8 l-2.8 2.8"/>
 
   <path class="line" d="M94.9 46.1 L120 46 H126"/><circle class="dot" cx="94.9" cy="46.1" r="1.6"/>
   <text class="big" x="128" y="47" text-anchor="start">Leiser</text>
+  <g class="icon" transform="translate(151 44.8)"><path class="full" d="M0 -1.4 H1.8 L4.6 -3.6 V3.6 L1.8 1.4 H0 Z"/><path d="M6.2 -1.7 A2.4 2.4 0 0 1 6.2 1.7"/></g>
 
   <path class="line" d="M110.3 57.7 L120 66 H126"/><circle class="dot" cx="110.3" cy="57.7" r="1.6"/>
-  <text class="big" x="128" y="67" text-anchor="start">Pause</text>
-  <text class="small" x="128" y="73" text-anchor="start">oder: letzter Sender</text>
+  <text class="big" x="128" y="67" text-anchor="start">Fernseher an</text>
+  <text class="small" x="128" y="73" text-anchor="start">Play / Pause</text>
 </svg>
 </main>
 <footer>
-  <div><h2>Ein und aus</h2><p>Ein: Das Programm startet von selbst. Wenn nicht, „Pause“ drücken. Aus: „Schließen“ (MENU) lange drücken, bis „Tschüss“ erscheint.</p></div>
+  <div><h2>Ein und aus</h2><p>Ein: Das Programm startet von selbst. Wenn nicht, Play/Pause drücken. Aus: MENU lange drücken, bis „Tschüss“ erscheint.</p></div>
   <div><h2>Kein Bild?</h2><p>Ein paar Sekunden warten, der Sender wird neu geladen. Hilft das nicht: einen Sender weiter und wieder zurück.</p></div>
 </footer>
 </body>

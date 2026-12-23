@@ -76,7 +76,7 @@ public static class Taste {
         try {
             using (var pipe = new NamedPipeClientStream(".", Pipe, PipeDirection.Out)) {
                 pipe.Connect(500);
-                var line = System.Text.Encoding.UTF8.GetBytes("script-binding tv/last\n");
+                var line = System.Text.Encoding.UTF8.GetBytes("script-binding tv/power\n");
                 pipe.Write(line, 0, line.Length);
                 return;
             }
