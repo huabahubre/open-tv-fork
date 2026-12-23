@@ -4,17 +4,13 @@ import subprocess, os
 from PIL import Image
 tv = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); edge = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 src = open(tv + '/Anleitung.html', encoding='utf-8').read()
-two = '''<footer>
-  <div><h2>Kein Bild?</h2><p>Kurz warten. Sonst einen Sender weiter und wieder zurück.</p></div>
-  <div><h2>Verlaufen?</h2><p>Mehrmals kurz „Schließen“ drücken. Das führt immer zurück.</p></div>
-'''
 for name, w, h in [('10x15', 100, 150), ('13x18', 130, 180), ('15x20', 150, 200), ('20x30', 200, 300), ('A5', 148, 210), ('Letter', 215.9, 279.4)]:
     z = w / 210; units = h / z
     css = f'html {{ background: #fff; }} body {{ zoom: {z:.4f}; height: {units - 2:.1f}mm; overflow: hidden; }}\n'
     s = src
-    if w < 180 or units < 297:   # small paper or short page: two big cards instead of four
-        css += 'footer { padding: 6mm 12mm 0; gap: 5mm; } footer div { min-height: %dmm; padding: 7mm 8mm; } h2 { font-size: 8.5mm; } footer p { font-size: 6.2mm; }\n' % min(62, units - 215)
-        a, b = s.index('<footer>'), s.index('</footer>'); s = s[:a] + two + s[b:]
+    if w < 180 or units < 297:   # small paper or short page: only the remote, larger and in the middle
+        css += f'main {{ height: {units - 46:.1f}mm; padding: 0 10mm; display: flex; align-items: center; }} main svg {{ height: 164mm; }}\n'
+        a, b = s.index('<footer>'), s.index('</footer>') + 9; s = (s[:a] + s[b:]).replace('viewBox="0 0 190 150"', 'viewBox="8 0 174 150"')
     tmp = tv + '/_p.html'
     for kind in 'pdf', 'png':
         page = f'@page {{ size: {w}mm {h}mm; margin: 0; }}\n' if kind == 'pdf' else ''
